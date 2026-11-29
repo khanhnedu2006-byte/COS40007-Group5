@@ -31,9 +31,6 @@ function MapActions({ navigation, mapRef, area, onZoomChange }) {
     return () => { observer.disconnect(); cancelAnimationFrame(frame); mapRef.current = null; };
   }, [map, mapRef]);
   useEffect(() => {
-    map.setMaxBounds(area?.bounds || HANOI_BOUNDS);
-  }, [map, area]);
-  useEffect(() => {
     if (navigation && area?.contains(navigation.lat, navigation.lon)) {
       map.stop();
       map.setView([navigation.lat, navigation.lon], 14, { animate: false });
