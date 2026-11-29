@@ -276,6 +276,7 @@ By default, data, reference files, models, and reports resolve relative to the r
 | --- | --- |
 | [Application CI](.github/workflows/application.yml) | Python lint and interface tests, notebook-output checks, frontend lint/build, browser tests and a Docker Compose smoke test. |
 | [Train ML Model](.github/workflows/train.yml) | The separate Group Task 2 TensorFlow workflow. Runs `speedmap.cli.group_task_model` on `data/ci/hanoi_train.csv` and uploads the results. |
+| [Retrain and Monitor](.github/workflows/retrain.yml) | Group Task 3 DVC pipeline: retrains on a new data push, every Monday and on demand; checks data quality, drift and live performance; promotes the model only when it passes the gate. See [docs/mlops.md](docs/mlops.md). |
 
 Both workflows target pushes and pull requests to `main` and support manual runs. Public deployment is not configured yet; for a temporary public test link see [docs/public-testing.md](docs/public-testing.md).
 
