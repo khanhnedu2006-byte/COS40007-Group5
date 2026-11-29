@@ -19,7 +19,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
-from speedmap.runtime import resolve_mode  # noqa: E402
+from speedmap.runtime import resolve_mode
 
 WEB_URL = "http://127.0.0.1:5173"
 API_URL = "http://127.0.0.1:8000/api/health"

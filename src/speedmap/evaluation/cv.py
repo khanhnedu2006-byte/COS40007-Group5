@@ -11,11 +11,10 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 
 from speedmap import config
 from speedmap.evaluation.area import area_level_scores
-from speedmap.evaluation.metrics import all_metrics
+from speedmap.evaluation.metrics import all_metrics, coverage
 from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
 from speedmap.models.conformal import ConformalInterval
 from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
-from speedmap.evaluation.metrics import coverage
 
 BASELINES = {"knn": KNNBaseline, "random_forest": RandomForestBaseline}
 REGIONAL_MODELS = {

@@ -5,9 +5,9 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
+from speedmap import config
 from speedmap.api.demo import DemoPredictor
 from speedmap.api.main import create_app
-from speedmap import config
 
 
 @pytest.fixture

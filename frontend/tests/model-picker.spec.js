@@ -9,8 +9,11 @@ test("switches the selected model for the current location", async ({ page }) =>
   });
   await page.route("**/api/models", (route) => route.fulfill({ json: { default: "knn", models: ["knn", "hybrid"] } }));
   await page.route("**/api/predict?*", async (route) => {
-    const model = new URL(route.request().url()).searchParams.get("model");
-    const response = await route.fetch();
+    const url = new URL(route.request().url());
+    const model = url.searchParams.get("model");
+    // Demo backend has no trained models, so fetch the base response without the model choice.
+    url.searchParams.delete("model");
+    const response = await route.fetch({ url: url.toString() });
     const prediction = await response.json();
     await route.fulfill({ json: { ...prediction, source: "model", model_name: model, area_download_mbps: model === "hybrid" ? 88 : 42 } });
   });

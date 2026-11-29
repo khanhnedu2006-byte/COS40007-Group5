@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
+from speedmap import artifacts, config
 from speedmap.api.main import create_app
 from speedmap.api.schemas import PredictionResponse
-from speedmap import artifacts, config
 from speedmap.inference.predictor import Predictor
 from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
 
@@ -155,6 +155,7 @@ def test_pinned_older_run_keeps_its_evaluated_radius(saved_model):
 @pytest.mark.parametrize("model_type", ["hybrid", "physics_only", "xgboost_only"])
 def test_new_regional_winners_load_and_serve(saved_model, model_type, monkeypatch):
     import joblib
+
     from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
     from speedmap.physics.link_budget import theoretical_speed_mbps
 
@@ -191,6 +192,7 @@ def test_multiple_models_can_be_selected_without_changing_default(
     saved_model, monkeypatch
 ):
     import joblib
+
     from speedmap.models.hybrid import PhysicsOnly
     from speedmap.physics.link_budget import theoretical_speed_mbps
 

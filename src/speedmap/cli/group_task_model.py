@@ -19,8 +19,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from speedmap import config  # noqa: E402
-from speedmap.data.catalog import (  # noqa: E402
+from speedmap import config
+from speedmap.data.catalog import (
     file_digest,
     load_ci_training_table,
     load_training_table,

@@ -1,7 +1,6 @@
 """Evaluation metrics.   Owner: Person 2"""
 
 import numpy as np
-
 from sklearn.metrics import accuracy_score, mean_absolute_error, root_mean_squared_error
 
 from speedmap import config

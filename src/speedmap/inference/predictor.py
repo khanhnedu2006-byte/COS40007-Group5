@@ -5,8 +5,8 @@ import pandas as pd
 
 from speedmap import config
 from speedmap.artifacts import load_model
-from speedmap.data.towers import load_cells
 from speedmap.data.catalog import load_tower_table, verify_fingerprints
+from speedmap.data.towers import load_cells
 from speedmap.features.point_features import PointFeaturizer
 from speedmap.inference.area import AreaSampler, area_estimate
 

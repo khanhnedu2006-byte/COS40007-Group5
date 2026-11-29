@@ -116,8 +116,9 @@ def test_invalid_mode_fails_explicitly():
 
 def test_model_choices_are_per_request_and_validate_names(monkeypatch):
     from fastapi import HTTPException
-    from speedmap.api.demo import DemoPredictor
+
     from speedmap import config
+    from speedmap.api.demo import DemoPredictor
 
     class ModelService:
         def __init__(self):

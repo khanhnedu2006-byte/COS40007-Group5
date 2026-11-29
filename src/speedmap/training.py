@@ -9,9 +9,9 @@ import sklearn
 
 from speedmap import config
 from speedmap.artifacts import save_model
+from speedmap.data.boundary import require_study_area
 from speedmap.evaluation.cv import BASELINES, REGIONAL_MODELS, evaluate_baselines
 from speedmap.features.build import validate_training_table
-from speedmap.data.boundary import require_study_area
 
 
 def train_baselines():

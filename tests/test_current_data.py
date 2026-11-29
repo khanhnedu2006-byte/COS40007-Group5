@@ -8,8 +8,8 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from speedmap.api.main import create_app
 from speedmap import config
+from speedmap.api.main import create_app
 from speedmap.data.catalog import (
     file_digest,
     load_ci_training_table,
