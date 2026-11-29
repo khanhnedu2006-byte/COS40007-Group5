@@ -39,7 +39,9 @@ def main() -> None:
         ("Data quality", "PASS" if quality["passed"] else "FAIL"),
         ("Drifted features", f"{drift['drifted_feature_share']:.0%}"),
         ("Target PSI", f"{drift['target_psi']:.3f}"),
-        ("Production live MAE", f"{perf['live_mae']:.1f} Mbps" if perf else "n/a"),
+        # "in-sample": model production đã train trên chính quý này, không còn là sai số thực tế
+        ("Production MAE on new quarter",
+         f"{perf['live_mae']:.1f} Mbps" + (" (in-sample)" if perf.get("in_sample") else "") if perf else "n/a"),
         ("Candidate CV MAE", f"{training['cv']['mae']:.1f} Mbps"),
         ("Promote", "YES" if evaluation["promote"] else "NO"),
     ]
