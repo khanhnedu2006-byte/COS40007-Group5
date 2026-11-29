@@ -1,0 +1,8 @@
+2026-11-29 14:37:44,885 INFO speedmap.mlops.validate: schema: PASS {'missing_columns': []}
+2026-11-29 14:37:44,885 INFO speedmap.mlops.validate: min_rows: PASS {'rows': 774, 'min_rows': 300}
+2026-11-29 14:37:44,885 INFO speedmap.mlops.validate: missing_values: PASS {'max_missing_share': 0.02, 'worst_columns': {'latitude': 0.0, 'longitude': 0.0, 'dist_nearest_tower_m': 0.0}}
+2026-11-29 14:37:44,886 INFO speedmap.mlops.validate: duplicates: PASS {'duplicate_tile_quarters': 0}
+2026-11-29 14:37:44,886 INFO speedmap.mlops.validate: target_range: PASS {'min': 0.08, 'max': 520.56, 'allowed_max': 2000}
+2026-11-29 14:37:44,886 INFO speedmap.mlops.validate: tests_positive: PASS {'min_tests': 1}
+2026-11-29 14:37:44,886 INFO speedmap.mlops.validate: inside_study_area: PASS {'rows_outside': 0}
+2026-11-29 14:37:44,886 INFO speedmap.mlops.validate: finite_features: PASS {}

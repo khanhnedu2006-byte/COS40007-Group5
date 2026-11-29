@@ -1,0 +1,1 @@
+2026-11-29 14:37:55,214 INFO speedmap.mlops.evaluate: Gates {'retrain_needed': True, 'beats_baselines': True, 'new_data_does_not_hurt': True} -> promote=True (held-out 2026-2 tiles (671 rows): with new data 54.49 vs without 55.27 Mbps MAE (limit 56.37))

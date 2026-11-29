@@ -1,0 +1,27 @@
+{
+  "created_at": "2026-11-29T14:37:43+00:00",
+  "quarters": [
+    "2024-4",
+    "2025-1",
+    "2025-2",
+    "2025-3",
+    "2025-4",
+    "2026-1",
+    "2026-2"
+  ],
+  "new_quarter": "2026-2",
+  "rows": {
+    "train": 5451,
+    "reference": 4677,
+    "new": 774
+  },
+  "batch_sha256": {
+    "2024-4.csv": "844b2c1276c1f6d56c1b161aef9eba760f7f43aa8b8df8d4cb17411e5e0e31e6",
+    "2025-1.csv": "8d4518303526081b8142cd1243394f01706d6790a6dd6a5e38f521e170df0183",
+    "2025-2.csv": "6cdd6543a2ec02fc51ce8f66c643f910ac5a976e60f28ad76a158417e9080139",
+    "2025-3.csv": "171e0623682ef0600a2a9d95fffb3b77c5c846ebec4ca6f1f817bd797e538eb6",
+    "2025-4.csv": "7bf0bebe83d0906ca07a8696c7d42d7995c92f4258a4afaf122283c94f6b5c94",
+    "2026-1.csv": "052a7888ba5b2420b1d2ef0c8141307c8e34ad92b7f5d5cb03feefee560c1cdf",
+    "2026-2.csv": "1c560868b0bba8ba26ba0d4393d0b04685c698d8e344da1baadae723d7135cdb"
+  }
+}

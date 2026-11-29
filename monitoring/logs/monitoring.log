@@ -1,0 +1,1 @@
+2026-11-29 14:37:45,903 INFO speedmap.mlops.monitoring: Quarter 2026-2: drifted features 0%, target PSI 0.092, live perf None, retrain needed: True (no production model yet)

@@ -1,0 +1,229 @@
+{
+  "created_at": "2026-11-29T14:37:45+00:00",
+  "new_quarter": "2026-2",
+  "reference_rows": 4677,
+  "new_rows": 774,
+  "psi_threshold": 0.2,
+  "drifted_feature_share": 0.0,
+  "dataset_drift": false,
+  "target_psi": 0.0916,
+  "target_drift": false,
+  "features": [
+    {
+      "feature": "latitude",
+      "psi": 0.0008,
+      "ks_pvalue": 0.9999999997409307,
+      "reference_mean": 21.018,
+      "new_mean": 21.018,
+      "drifted": false
+    },
+    {
+      "feature": "longitude",
+      "psi": 0.0026,
+      "ks_pvalue": 0.9999988124881257,
+      "reference_mean": 105.815,
+      "new_mean": 105.815,
+      "drifted": false
+    },
+    {
+      "feature": "dist_nearest_tower_m",
+      "psi": 0.001,
+      "ks_pvalue": 0.9999999486099259,
+      "reference_mean": 682.546,
+      "new_mean": 653.522,
+      "drifted": false
+    },
+    {
+      "feature": "towers_500m",
+      "psi": 0.0004,
+      "ks_pvalue": 0.9999999999998613,
+      "reference_mean": 4.801,
+      "new_mean": 4.844,
+      "drifted": false
+    },
+    {
+      "feature": "towers_1km",
+      "psi": 0.0008,
+      "ks_pvalue": 0.9999984841448567,
+      "reference_mean": 18.574,
+      "new_mean": 18.765,
+      "drifted": false
+    },
+    {
+      "feature": "cells_1km",
+      "psi": 0.0004,
+      "ks_pvalue": 0.999999999914312,
+      "reference_mean": 28.258,
+      "new_mean": 28.553,
+      "drifted": false
+    },
+    {
+      "feature": "cells_2km",
+      "psi": 0.0011,
+      "ks_pvalue": 0.9999263188004566,
+      "reference_mean": 107.479,
+      "new_mean": 109.013,
+      "drifted": false
+    },
+    {
+      "feature": "operators_1km",
+      "psi": 0.0003,
+      "ks_pvalue": 1.0,
+      "reference_mean": 2.065,
+      "new_mean": 2.083,
+      "drifted": false
+    },
+    {
+      "feature": "center_km",
+      "psi": 0.001,
+      "ks_pvalue": 0.9999967171867286,
+      "reference_mean": 7.598,
+      "new_mean": 7.529,
+      "drifted": false
+    },
+    {
+      "feature": "own_devices",
+      "psi": 0.0019,
+      "ks_pvalue": 0.9970556375597726,
+      "reference_mean": 3.595,
+      "new_mean": 3.633,
+      "drifted": false
+    },
+    {
+      "feature": "devices_1km",
+      "psi": 0.0016,
+      "ks_pvalue": 0.9999006565748413,
+      "reference_mean": 5.725,
+      "new_mean": 5.751,
+      "drifted": false
+    },
+    {
+      "feature": "devices_2km",
+      "psi": 0.002,
+      "ks_pvalue": 0.9996940992533634,
+      "reference_mean": 7.247,
+      "new_mean": 7.272,
+      "drifted": false
+    },
+    {
+      "feature": "devices_5km",
+      "psi": 0.0021,
+      "ks_pvalue": 0.9998743873753285,
+      "reference_mean": 9.151,
+      "new_mean": 9.175,
+      "drifted": false
+    },
+    {
+      "feature": "tiles_1km",
+      "psi": 0.001,
+      "ks_pvalue": 0.9999999999811909,
+      "reference_mean": 7.233,
+      "new_mean": 7.255,
+      "drifted": false
+    },
+    {
+      "feature": "tiles_2km",
+      "psi": 0.0023,
+      "ks_pvalue": 0.9988469300567313,
+      "reference_mean": 30.474,
+      "new_mean": 30.683,
+      "drifted": false
+    },
+    {
+      "feature": "population_500m",
+      "psi": 0.0003,
+      "ks_pvalue": 0.9999999999945626,
+      "reference_mean": 19080.827,
+      "new_mean": 19190.503,
+      "drifted": false
+    },
+    {
+      "feature": "population_1km",
+      "psi": 0.0004,
+      "ks_pvalue": 0.9999999996181589,
+      "reference_mean": 61618.824,
+      "new_mean": 62004.303,
+      "drifted": false
+    },
+    {
+      "feature": "builtup_500m",
+      "psi": 0.001,
+      "ks_pvalue": 0.9999999999995106,
+      "reference_mean": 0.584,
+      "new_mean": 0.586,
+      "drifted": false
+    },
+    {
+      "feature": "builtup_1km",
+      "psi": 0.0004,
+      "ks_pvalue": 0.9999999911637957,
+      "reference_mean": 0.564,
+      "new_mean": 0.566,
+      "drifted": false
+    },
+    {
+      "feature": "trees_1km",
+      "psi": 0.0016,
+      "ks_pvalue": 0.9869449933534483,
+      "reference_mean": 0.227,
+      "new_mean": 0.223,
+      "drifted": false
+    },
+    {
+      "feature": "cropland_1km",
+      "psi": 0.0008,
+      "ks_pvalue": 0.9999999999999877,
+      "reference_mean": 0.075,
+      "new_mean": 0.075,
+      "drifted": false
+    },
+    {
+      "feature": "water_1km",
+      "psi": 0.0008,
+      "ks_pvalue": 1.0,
+      "reference_mean": 0.073,
+      "new_mean": 0.073,
+      "drifted": false
+    },
+    {
+      "feature": "elevation_m",
+      "psi": 0.0005,
+      "ks_pvalue": 0.9999999999999609,
+      "reference_mean": 10.869,
+      "new_mean": 10.842,
+      "drifted": false
+    },
+    {
+      "feature": "slope_deg",
+      "psi": 0.001,
+      "ks_pvalue": 0.9999998488129139,
+      "reference_mean": 0.876,
+      "new_mean": 0.871,
+      "drifted": false
+    },
+    {
+      "feature": "roads_km_1km",
+      "psi": 0.0015,
+      "ks_pvalue": 0.9999999383232473,
+      "reference_mean": 21.214,
+      "new_mean": 21.32,
+      "drifted": false
+    },
+    {
+      "feature": "pois_1km",
+      "psi": 0.0007,
+      "ks_pvalue": 0.9999993710392631,
+      "reference_mean": 4781.037,
+      "new_mean": 4819.979,
+      "drifted": false
+    },
+    {
+      "feature": "download_mbps",
+      "psi": 0.0916,
+      "ks_pvalue": 1.9503516078971892e-12,
+      "reference_mean": 128.297,
+      "new_mean": 146.11,
+      "drifted": false
+    }
+  ]
+}

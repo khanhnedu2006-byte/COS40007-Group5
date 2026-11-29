@@ -1,0 +1,204 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m speedmap.mlops.ingest
+    deps:
+    - path: data/mlops/batches
+      hash: md5
+      md5: bbbae331c486f9140f4cfcb83aa72fe4.dir
+      size: 1368945
+      nfiles: 7
+    - path: src/speedmap/mlops/common.py
+      hash: md5
+      md5: 1c63194de5bfb1fd565a06ce30ac3e06
+      size: 2794
+    - path: src/speedmap/mlops/ingest.py
+      hash: md5
+      md5: 08bd1a6ee949da7a152ebe53c53f4e41
+      size: 2332
+    outs:
+    - path: artifacts/mlops/data/new.csv
+      hash: md5
+      md5: 54e0752e1a6bf1f324ec4f198d87197e
+      size: 194600
+    - path: artifacts/mlops/data/reference.csv
+      hash: md5
+      md5: 4d9360e733e618df6e24d3bf95de735f
+      size: 1172155
+    - path: artifacts/mlops/data/train.csv
+      hash: md5
+      md5: c9119434725684dca5faec8b2eb055db
+      size: 1366317
+    - path: artifacts/mlops/metadata/data_version.json
+      hash: md5
+      md5: c43d1e38bf90b269090e56977ae3c401
+      size: 893
+    - path: artifacts/mlops/metadata/data_version.txt
+      hash: md5
+      md5: 4aac36b9bf7edae05ac523c7041f323f
+      size: 39
+  validate:
+    cmd: python -m speedmap.mlops.validate
+    deps:
+    - path: artifacts/mlops/data/new.csv
+      hash: md5
+      md5: 54e0752e1a6bf1f324ec4f198d87197e
+      size: 194600
+    - path: data/reference/hanoi_inner_boundary.geojson
+      hash: md5
+      md5: da0b68b6494ebde782e2d877c9ba5978
+      size: 38015
+    - path: src/speedmap/mlops/validate.py
+      hash: md5
+      md5: cd86b9589e581ecd8dcbe4dac044490a
+      size: 3216
+    params:
+      params.yaml:
+        quality:
+          min_rows: 300
+          max_missing_share: 0.02
+          max_download_mbps: 2000
+    outs:
+    - path: monitoring/reports/data_quality.json
+      hash: md5
+      md5: 2c8b4fe7698b3ae9980ef1ec0faa03e2
+      size: 1249
+  monitor:
+    cmd: python -m speedmap.mlops.monitor
+    deps:
+    - path: artifacts/mlops/data/new.csv
+      hash: md5
+      md5: 54e0752e1a6bf1f324ec4f198d87197e
+      size: 194600
+    - path: artifacts/mlops/data/reference.csv
+      hash: md5
+      md5: 4d9360e733e618df6e24d3bf95de735f
+      size: 1172155
+    - path: artifacts/mlops/registry
+      hash: md5
+      md5: bb7504b4d3bb6619c4d43d4aa2e07417.dir
+      size: 188
+      nfiles: 1
+    - path: monitoring/reports/data_quality.json
+      hash: md5
+      md5: 2c8b4fe7698b3ae9980ef1ec0faa03e2
+      size: 1249
+    - path: src/speedmap/mlops/monitor.py
+      hash: md5
+      md5: 1a772db6ee1e60f70ab2208490f60219
+      size: 6436
+    params:
+      params.yaml:
+        drift:
+          bins: 10
+          psi_threshold: 0.2
+          max_drifted_share: 0.3
+        monitoring:
+          max_mae_increase: 0.15
+    outs:
+    - path: artifacts/mlops/metrics/monitoring_metrics.json
+      hash: md5
+      md5: 3c96a8f2c2d4fe4965e889a6d7b9edd3
+      size: 289
+    - path: monitoring/reports/drift_report.json
+      hash: md5
+      md5: a98c6755c4d303c2f5b26abccb077dea
+      size: 5252
+  train:
+    cmd: python -m speedmap.mlops.train
+    deps:
+    - path: artifacts/mlops/data/train.csv
+      hash: md5
+      md5: c9119434725684dca5faec8b2eb055db
+      size: 1366317
+    - path: monitoring/reports/data_quality.json
+      hash: md5
+      md5: 2c8b4fe7698b3ae9980ef1ec0faa03e2
+      size: 1249
+    - path: src/speedmap/mlops/train.py
+      hash: md5
+      md5: 22f4a7f85e5c8f720cca7869614f9fdb
+      size: 4438
+    - path: src/speedmap/models/baselines.py
+      hash: md5
+      md5: a544d3fe61de52ab92db731f26eb78c9
+      size: 8699
+    - path: src/speedmap/models/hybrid.py
+      hash: md5
+      md5: c45e8dcba0ec3a6efcc5720f5d029ef2
+      size: 3237
+    params:
+      params.yaml:
+        model:
+          name: xgboost_only
+          folds: 5
+          hyperparameters: {}
+    outs:
+    - path: artifacts/mlops/data/oof_predictions.csv
+      hash: md5
+      md5: 267b5b7cfebcb52d9632894ebbc9abb1
+      size: 440550
+    - path: artifacts/mlops/metrics/training_history.json
+      hash: md5
+      md5: 1592dc3f1e380d45493dc5a8e99f1771
+      size: 1371
+    - path: artifacts/mlops/models/candidate.joblib
+      hash: md5
+      md5: 24817306ac0196bd784848dc8dc53427
+      size: 1927103
+  evaluate:
+    cmd: python -m speedmap.mlops.evaluate
+    deps:
+    - path: artifacts/mlops/data/oof_predictions.csv
+      hash: md5
+      md5: 267b5b7cfebcb52d9632894ebbc9abb1
+      size: 440550
+    - path: artifacts/mlops/metrics/monitoring_metrics.json
+      hash: md5
+      md5: 3c96a8f2c2d4fe4965e889a6d7b9edd3
+      size: 289
+    - path: artifacts/mlops/metrics/training_history.json
+      hash: md5
+      md5: 1592dc3f1e380d45493dc5a8e99f1771
+      size: 1371
+    - path: src/speedmap/mlops/evaluate.py
+      hash: md5
+      md5: a12d88cd49febe056fc19ebf015846cb
+      size: 2972
+    params:
+      params.yaml:
+        promotion:
+          max_mae_ratio: 1.02
+    outs:
+    - path: artifacts/mlops/metrics/evaluation_metrics.json
+      hash: md5
+      md5: eeca6a32e61129c52e8279f2857658b2
+      size: 807
+  report:
+    cmd: python -m speedmap.mlops.report
+    deps:
+    - path: artifacts/mlops/metrics/evaluation_metrics.json
+      hash: md5
+      md5: eeca6a32e61129c52e8279f2857658b2
+      size: 807
+    - path: monitoring/reports/data_quality.json
+      hash: md5
+      md5: 2c8b4fe7698b3ae9980ef1ec0faa03e2
+      size: 1249
+    - path: monitoring/reports/drift_report.json
+      hash: md5
+      md5: a98c6755c4d303c2f5b26abccb077dea
+      size: 5252
+    - path: src/speedmap/mlops/report.py
+      hash: md5
+      md5: 5353f6bd3d08bb90e29883d9e5100cee
+      size: 4334
+    outs:
+    - path: monitoring/reports/monitoring_dashboard.html
+      hash: md5
+      md5: a5b7d2b84cc8d0dcc6a26b46b2ffc613
+      size: 6707
+    - path: monitoring/reports/summary.md
+      hash: md5
+      md5: cfbf0b24dda126d258943e01f3544ab3
+      size: 506

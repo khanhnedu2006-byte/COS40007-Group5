@@ -1,0 +1,13 @@
+{
+  "created_at": "2026-11-29T14:37:45+00:00",
+  "new_quarter": "2026-2",
+  "drifted_feature_share": 0.0,
+  "dataset_drift": false,
+  "target_psi": 0.0916,
+  "performance": null,
+  "performance_degraded": false,
+  "retrain_needed": true,
+  "reasons": [
+    "no production model yet"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "created_at": "2026-11-29T14:37:44+00:00",
+  "quarter": "2026-2",
+  "rows": 774,
+  "passed": true,
+  "checks": [
+    {
+      "check": "schema",
+      "passed": true,
+      "detail": {
+        "missing_columns": []
+      }
+    },
+    {
+      "check": "min_rows",
+      "passed": true,
+      "detail": {
+        "rows": 774,
+        "min_rows": 300
+      }
+    },
+    {
+      "check": "missing_values",
+      "passed": true,
+      "detail": {
+        "max_missing_share": 0.02,
+        "worst_columns": {
+          "latitude": 0.0,
+          "longitude": 0.0,
+          "dist_nearest_tower_m": 0.0
+        }
+      }
+    },
+    {
+      "check": "duplicates",
+      "passed": true,
+      "detail": {
+        "duplicate_tile_quarters": 0
+      }
+    },
+    {
+      "check": "target_range",
+      "passed": true,
+      "detail": {
+        "min": 0.08,
+        "max": 520.56,
+        "allowed_max": 2000
+      }
+    },
+    {
+      "check": "tests_positive",
+      "passed": true,
+      "detail": {
+        "min_tests": 1
+      }
+    },
+    {
+      "check": "inside_study_area",
+      "passed": true,
+      "detail": {
+        "rows_outside": 0
+      }
+    },
+    {
+      "check": "finite_features",
+      "passed": true,
+      "detail": {}
+    }
+  ]
+}
