@@ -1,0 +1,5 @@
+# Retraining and monitoring pipeline (Group Task 3, .github/workflows/retrain.yml)
+-r requirements-model.txt
+dvc>=3.50,<4
+scipy>=1.11,<2
+pyyaml>=6,<7
