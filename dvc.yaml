@@ -1,0 +1,88 @@
+stages:
+  ingest:
+    cmd: python -m speedmap.mlops.ingest
+    deps:
+      - data/mlops/batches
+      - src/speedmap/mlops/ingest.py
+      - src/speedmap/mlops/common.py
+    outs:
+      - artifacts/mlops/data/train.csv
+      - artifacts/mlops/data/reference.csv
+      - artifacts/mlops/data/new.csv
+      - artifacts/mlops/metadata/data_version.json:
+          cache: false
+      - artifacts/mlops/metadata/data_version.txt:
+          cache: false
+
+  validate:
+    cmd: python -m speedmap.mlops.validate
+    deps:
+      - artifacts/mlops/data/new.csv
+      - data/reference/hanoi_inner_boundary.geojson
+      - src/speedmap/mlops/validate.py
+    params:
+      - quality
+    outs:
+      - monitoring/reports/data_quality.json:
+          cache: false
+
+  monitor:
+    cmd: python -m speedmap.mlops.monitor
+    deps:
+      - artifacts/mlops/data/reference.csv
+      - artifacts/mlops/data/new.csv
+      - artifacts/mlops/registry
+      - monitoring/reports/data_quality.json
+      - src/speedmap/mlops/monitor.py
+    params:
+      - drift
+      - monitoring
+    outs:
+      - monitoring/reports/drift_report.json:
+          cache: false
+    metrics:
+      - artifacts/mlops/metrics/monitoring_metrics.json:
+          cache: false
+
+  train:
+    cmd: python -m speedmap.mlops.train
+    deps:
+      - artifacts/mlops/data/train.csv
+      - monitoring/reports/data_quality.json
+      - src/speedmap/mlops/train.py
+      - src/speedmap/models/hybrid.py
+      - src/speedmap/models/baselines.py
+    params:
+      - model
+    outs:
+      - artifacts/mlops/models/candidate.joblib
+      - artifacts/mlops/data/oof_predictions.csv
+    metrics:
+      - artifacts/mlops/metrics/training_history.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m speedmap.mlops.evaluate
+    deps:
+      - artifacts/mlops/metrics/training_history.json
+      - artifacts/mlops/metrics/monitoring_metrics.json
+      - artifacts/mlops/data/oof_predictions.csv
+      - src/speedmap/mlops/evaluate.py
+    params:
+      - promotion
+    metrics:
+      - artifacts/mlops/metrics/evaluation_metrics.json:
+          cache: false
+
+  report:
+    cmd: python -m speedmap.mlops.report
+    deps:
+      - monitoring/reports/data_quality.json
+      - monitoring/reports/drift_report.json
+      - artifacts/mlops/metrics/evaluation_metrics.json
+      - src/speedmap/mlops/report.py
+    outs:
+      - monitoring/reports/monitoring_dashboard.html:
+          cache: false
+      - monitoring/reports/summary.md:
+          cache: false
