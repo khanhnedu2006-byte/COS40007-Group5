@@ -1,0 +1,21 @@
+# Tham số của pipeline train lại & monitoring (Group Task 3). Sửa file này cũng kích hoạt workflow.
+model:
+  name: xgboost_only
+  folds: 5
+  hyperparameters: {}
+
+quality:
+  min_rows: 300            # một quý mới phải có ít nhất 300 ô
+  max_missing_share: 0.02  # tối đa 2% giá trị trống ở cột bắt buộc
+  max_download_mbps: 2000
+
+drift:
+  bins: 10
+  psi_threshold: 0.2       # PSI >= 0.2: phân phối thay đổi đáng kể
+  max_drifted_share: 0.3   # >= 30% feature bị drift thì coi là drift toàn bộ dữ liệu
+
+monitoring:
+  max_mae_increase: 0.15   # cảnh báo khi MAE thực tế > 1.15 x MAE lúc promote
+
+promotion:
+  max_mae_ratio: 1.02      # model mới không được sai hơn model cũ quá 2% trên quý mới
