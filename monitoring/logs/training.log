@@ -12,3 +12,10 @@
 2026-11-29 14:45:07,674 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4987, 'test_rows_scored': 1087, 'mae': 54.909, 'rmse': 77.295, 'level_accuracy': 0.5363}
 2026-11-29 14:45:08,540 INFO speedmap.mlops.training: CV {'mae': 50.602, 'rmse': 72.107, 'level_accuracy': 0.5544} | KNN {'mae': 52.374, 'rmse': 70.142, 'level_accuracy': 0.5151} | median {'mae': 56.438, 'rmse': 74.148, 'level_accuracy': 0.5004}
 2026-11-29 14:45:09,418 INFO speedmap.mlops.training: Promoted xgboost_only as production model 20261129T144509Z (previous 20261129T143755Z)
+2026-11-29 14:48:20,652 INFO speedmap.mlops.training: fold 1: {'fold': 1, 'train_rows': 4984, 'test_rows_scored': 1090, 'mae': 52.597, 'rmse': 74.245, 'level_accuracy': 0.5422}
+2026-11-29 14:48:22,062 INFO speedmap.mlops.training: fold 2: {'fold': 2, 'train_rows': 4986, 'test_rows_scored': 1068, 'mae': 47.829, 'rmse': 68.472, 'level_accuracy': 0.5478}
+2026-11-29 14:48:23,476 INFO speedmap.mlops.training: fold 3: {'fold': 3, 'train_rows': 4985, 'test_rows_scored': 1110, 'mae': 51.03, 'rmse': 74.658, 'level_accuracy': 0.5856}
+2026-11-29 14:48:24,912 INFO speedmap.mlops.training: fold 4: {'fold': 4, 'train_rows': 4986, 'test_rows_scored': 1087, 'mae': 46.58, 'rmse': 65.041, 'level_accuracy': 0.5593}
+2026-11-29 14:48:26,321 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4987, 'test_rows_scored': 1087, 'mae': 54.909, 'rmse': 77.295, 'level_accuracy': 0.5363}
+2026-11-29 14:48:27,110 INFO speedmap.mlops.training: CV {'mae': 50.602, 'rmse': 72.107, 'level_accuracy': 0.5544} | KNN {'mae': 52.374, 'rmse': 70.142, 'level_accuracy': 0.5151} | median {'mae': 56.438, 'rmse': 74.148, 'level_accuracy': 0.5004}
+2026-11-29 14:48:27,977 INFO speedmap.mlops.training: Production model was already trained on this exact data; nothing to promote

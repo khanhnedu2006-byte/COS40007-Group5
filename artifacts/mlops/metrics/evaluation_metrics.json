@@ -1,5 +1,5 @@
 {
-  "created_at": "2026-11-29T14:45:09+00:00",
+  "created_at": "2026-11-29T14:48:27+00:00",
   "model": "xgboost_only",
   "cv": {
     "mae": 50.602,
@@ -21,15 +21,13 @@
   "new_quarter": "2026-3",
   "candidate_new_quarter_mae": 57.755,
   "without_new_data_mae": 58.916,
-  "production_live_mae": 55.357,
+  "production_live_mae": 49.789,
   "comparison": "held-out 2026-3 tiles (696 rows): with new data 57.75 vs without 58.92 Mbps MAE (limit 60.09)",
   "gates": {
-    "retrain_needed": true,
+    "retrain_needed": false,
     "beats_baselines": true,
     "new_data_does_not_hurt": true
   },
-  "promote": true,
-  "reasons_for_retraining": [
-    "new quarter 2026-3 not used by production model"
-  ]
+  "promote": false,
+  "reasons_for_retraining": []
 }

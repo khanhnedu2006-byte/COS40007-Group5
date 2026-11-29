@@ -4,10 +4,10 @@
 .cards{display:flex;flex-wrap:wrap;gap:12px}.card{background:#fff;border:1px solid #dfe5dc;border-radius:8px;padding:12px 16px;min-width:150px}
 .card b{display:block;font-size:22px}table{border-collapse:collapse;margin:8px 0 24px;background:#fff}
 td,th{border:1px solid #dfe5dc;padding:4px 8px;font-size:13px;text-align:left}th{background:#eef2ec}</style></head><body>
-<h1>Hanoi mobile speed model - monitoring</h1><p>Generated 2026-11-29T14:45:09+00:00</p>
-<div class="cards"><div class="card">New quarter<b>2026-3</b></div><div class="card">Data quality<b>PASS</b></div><div class="card">Drifted features<b>0%</b></div><div class="card">Target PSI<b>0.109</b></div><div class="card">Production MAE on new quarter<b>55.4 Mbps</b></div><div class="card">Candidate CV MAE<b>50.6 Mbps</b></div><div class="card">Promote<b>YES</b></div></div>
-<h2>Retraining decision</h2><p>new quarter 2026-3 not used by production model</p>
-<table><thead><tr><th>gate</th><th>passed</th></tr></thead><tbody><tr><td>retrain_needed</td><td>True</td></tr><tr><td>beats_baselines</td><td>True</td></tr><tr><td>new_data_does_not_hurt</td><td>True</td></tr></tbody></table>
+<h1>Hanoi mobile speed model - monitoring</h1><p>Generated 2026-11-29T14:48:27+00:00</p>
+<div class="cards"><div class="card">New quarter<b>2026-3</b></div><div class="card">Data quality<b>PASS</b></div><div class="card">Drifted features<b>0%</b></div><div class="card">Target PSI<b>0.109</b></div><div class="card">Production MAE on new quarter<b>49.8 Mbps (in-sample)</b></div><div class="card">Candidate CV MAE<b>50.6 Mbps</b></div><div class="card">Promote<b>NO</b></div></div>
+<h2>Retraining decision</h2><p>no trigger</p>
+<table><thead><tr><th>gate</th><th>passed</th></tr></thead><tbody><tr><td>retrain_needed</td><td>False</td></tr><tr><td>beats_baselines</td><td>True</td></tr><tr><td>new_data_does_not_hurt</td><td>True</td></tr></tbody></table>
 <p>held-out 2026-3 tiles (696 rows): with new data 57.75 vs without 58.92 Mbps MAE (limit 60.09)</p>
 <h2>Cross-validation (5 spatial folds)</h2>
 <table><thead><tr><th>fold</th><th>train_rows</th><th>test_rows_scored</th><th>mae</th><th>rmse</th><th>level_accuracy</th></tr></thead><tbody><tr><td>1</td><td>4984</td><td>1090</td><td>52.597</td><td>74.245</td><td>0.5422</td></tr><tr><td>2</td><td>4986</td><td>1068</td><td>47.829</td><td>68.472</td><td>0.5478</td></tr><tr><td>3</td><td>4985</td><td>1110</td><td>51.03</td><td>74.658</td><td>0.5856</td></tr><tr><td>4</td><td>4986</td><td>1087</td><td>46.58</td><td>65.041</td><td>0.5593</td></tr><tr><td>5</td><td>4987</td><td>1087</td><td>54.909</td><td>77.295</td><td>0.5363</td></tr></tbody></table>

@@ -1,11 +1,11 @@
 {
-  "created_at": "2026-11-29T14:44:59+00:00",
+  "created_at": "2026-11-29T14:48:18+00:00",
   "new_quarter": "2026-3",
   "drifted_feature_share": 0.0,
   "dataset_drift": false,
   "target_psi": 0.1091,
   "performance": {
-    "model_version": "20261129T143755Z",
+    "model_version": "20261129T144509Z",
     "trained_quarters": [
       "2024-4",
       "2025-1",
@@ -13,17 +13,16 @@
       "2025-3",
       "2025-4",
       "2026-1",
-      "2026-2"
+      "2026-2",
+      "2026-3"
     ],
     "rows_scored": 696,
-    "live_mae": 55.357,
-    "reference_cv_mae": 49.807,
-    "mae_ratio": 1.1114,
-    "in_sample": false
+    "live_mae": 49.789,
+    "reference_cv_mae": 50.602,
+    "mae_ratio": 0.9839,
+    "in_sample": true
   },
   "performance_degraded": false,
-  "retrain_needed": true,
-  "reasons": [
-    "new quarter 2026-3 not used by production model"
-  ]
+  "retrain_needed": false,
+  "reasons": []
 }
