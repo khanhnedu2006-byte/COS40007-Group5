@@ -1,6 +1,6 @@
 outs:
-- md5: 4dcae364a2e4c6ce296d5b3e66273f21.dir
-  size: 1927969
+- md5: 01efb98804de33835c34c5101f19673c.dir
+  size: 1963255
   nfiles: 5
   hash: md5
   path: registry

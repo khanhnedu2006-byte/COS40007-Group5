@@ -1,28 +1,28 @@
 {
-  "created_at": "2026-11-29T14:37:55+00:00",
+  "created_at": "2026-11-29T14:45:09+00:00",
   "model": "xgboost_only",
   "cv": {
-    "mae": 49.807,
-    "rmse": 70.665,
-    "level_accuracy": 0.5622
+    "mae": 50.602,
+    "rmse": 72.107,
+    "level_accuracy": 0.5544
   },
   "baselines": {
     "knn": {
-      "mae": 51.838,
-      "rmse": 69.062,
-      "level_accuracy": 0.5198
+      "mae": 52.374,
+      "rmse": 70.142,
+      "level_accuracy": 0.5151
     },
     "median": {
-      "mae": 56.064,
-      "rmse": 73.28,
-      "level_accuracy": 0.4979
+      "mae": 56.438,
+      "rmse": 74.148,
+      "level_accuracy": 0.5004
     }
   },
-  "new_quarter": "2026-2",
-  "candidate_new_quarter_mae": 54.493,
-  "without_new_data_mae": 55.269,
-  "production_live_mae": null,
-  "comparison": "held-out 2026-2 tiles (671 rows): with new data 54.49 vs without 55.27 Mbps MAE (limit 56.37)",
+  "new_quarter": "2026-3",
+  "candidate_new_quarter_mae": 57.755,
+  "without_new_data_mae": 58.916,
+  "production_live_mae": 55.357,
+  "comparison": "held-out 2026-3 tiles (696 rows): with new data 57.75 vs without 58.92 Mbps MAE (limit 60.09)",
   "gates": {
     "retrain_needed": true,
     "beats_baselines": true,
@@ -30,6 +30,6 @@
   },
   "promote": true,
   "reasons_for_retraining": [
-    "no production model yet"
+    "new quarter 2026-3 not used by production model"
   ]
 }

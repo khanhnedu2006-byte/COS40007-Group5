@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-29T14:37:44+00:00",
-  "quarter": "2026-2",
-  "rows": 774,
+  "created_at": "2026-11-29T14:44:58+00:00",
+  "quarter": "2026-3",
+  "rows": 781,
   "passed": true,
   "checks": [
     {
@@ -15,7 +15,7 @@
       "check": "min_rows",
       "passed": true,
       "detail": {
-        "rows": 774,
+        "rows": 781,
         "min_rows": 300
       }
     },
@@ -42,8 +42,8 @@
       "check": "target_range",
       "passed": true,
       "detail": {
-        "min": 0.08,
-        "max": 520.56,
+        "min": 1.66,
+        "max": 913.77,
         "allowed_max": 2000
       }
     },

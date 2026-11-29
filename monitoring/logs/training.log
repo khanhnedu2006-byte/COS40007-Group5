@@ -5,3 +5,10 @@
 2026-11-29 14:37:53,956 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4361, 'test_rows_scored': 971, 'mae': 47.211, 'rmse': 67.411, 'level_accuracy': 0.5994}
 2026-11-29 14:37:54,738 INFO speedmap.mlops.training: CV {'mae': 49.807, 'rmse': 70.665, 'level_accuracy': 0.5622} | KNN {'mae': 51.838, 'rmse': 69.062, 'level_accuracy': 0.5198} | median {'mae': 56.064, 'rmse': 73.28, 'level_accuracy': 0.4979}
 2026-11-29 14:37:55,619 INFO speedmap.mlops.training: Promoted xgboost_only as production model 20261129T143755Z (previous None)
+2026-11-29 14:45:01,936 INFO speedmap.mlops.training: fold 1: {'fold': 1, 'train_rows': 4984, 'test_rows_scored': 1090, 'mae': 52.597, 'rmse': 74.245, 'level_accuracy': 0.5422}
+2026-11-29 14:45:03,359 INFO speedmap.mlops.training: fold 2: {'fold': 2, 'train_rows': 4986, 'test_rows_scored': 1068, 'mae': 47.829, 'rmse': 68.472, 'level_accuracy': 0.5478}
+2026-11-29 14:45:04,764 INFO speedmap.mlops.training: fold 3: {'fold': 3, 'train_rows': 4985, 'test_rows_scored': 1110, 'mae': 51.03, 'rmse': 74.658, 'level_accuracy': 0.5856}
+2026-11-29 14:45:06,211 INFO speedmap.mlops.training: fold 4: {'fold': 4, 'train_rows': 4986, 'test_rows_scored': 1087, 'mae': 46.58, 'rmse': 65.041, 'level_accuracy': 0.5593}
+2026-11-29 14:45:07,674 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4987, 'test_rows_scored': 1087, 'mae': 54.909, 'rmse': 77.295, 'level_accuracy': 0.5363}
+2026-11-29 14:45:08,540 INFO speedmap.mlops.training: CV {'mae': 50.602, 'rmse': 72.107, 'level_accuracy': 0.5544} | KNN {'mae': 52.374, 'rmse': 70.142, 'level_accuracy': 0.5151} | median {'mae': 56.438, 'rmse': 74.148, 'level_accuracy': 0.5004}
+2026-11-29 14:45:09,418 INFO speedmap.mlops.training: Promoted xgboost_only as production model 20261129T144509Z (previous 20261129T143755Z)
