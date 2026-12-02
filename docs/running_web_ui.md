@@ -124,3 +124,25 @@ In PowerShell, set `$env:SPEEDMAP_MODE = 'demo'` before the Compose command. Sto
 - **No recorded region:** use a better-observed location or a trained model; a distant nearest tile is not presented as a measured regional average.
 
 From `frontend/`, run `npm run lint` and `npm run build`. Browser tests require an activated Python environment, then `npx playwright install chromium` and `npm run test:e2e`. They cover desktop/mobile and can reuse local demo servers; stop a model/data server first. See [the API contract](api_contract.md) for response fields and [the application guide](application.md) for development details.
+
+
+## Optional 3D map
+
+The map starts in **2D**. Select **3D** beside Layers to see a tilted, rotatable view with raised building footprints. Select **2D** to return; the selected prediction and map position are retained. This works with `start.bat`, demo mode, manual startup and the Docker/public-test frontend.
+
+Enable **Cell locations** in Layers to show terracotta antenna tower models in 3D, contrasting with the stone-coloured buildings. Models appear at zoom level 14 and above; zooming further out shows location dots. Disabling Cell locations hides both. In 2D, locations remain simple markers. Tower shapes and heights are illustrative because the dataset supplies cell coordinates rather than measured tower geometry; they do not affect predictions.
+
+- Drag normally to pan. Right-drag on desktop, or use two fingers on touchscreens, to rotate and tilt. **Reset 3D orientation** faces north again.
+- Zoom in for building detail (visible from zoom 14). Coordinate entry, location shortcuts, tower visibility, the study-area outline and prediction-radius circle remain available.
+- 3D requires a browser/device with working WebGL graphics and internet access for map tiles. If graphics initialization fails, the app returns to 2D. A map-data loading error leaves local predictions available and you can switch back to 2D.
+- Building footprints and available heights come from OpenStreetMap-derived [OpenFreeMap vector tiles](https://openfreemap.org/quick_start/), rendered with [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/examples/display-buildings-in-3d/). Where height is missing, a small default extrusion is used. Availability varies by location; these display heights do not change the prediction model's input features.
+- The 3D renderer loads only when requested. Existing 2D basemap selection is also used in the 3D view. No additional API key is needed for the building source; the existing Stadia basemap still follows its domain-authentication requirements when published.
+
+After updating the checkout, the launcher installs the new frontend dependency automatically. For manual setup, run `npm ci` in `frontend/`, then restart the frontend server. Browser regression tests include real WebGL rendering against a small local vector-tile fixture, 2D/3D switching and a no-WebGL fallback on desktop and mobile.
+
+
+## Smooth zoom
+
+The 2D map uses animated, fractional wheel/trackpad zoom centred on the cursor instead of snapping to whole zoom levels. The plus/minus buttons still move one level at a time, with rapid presses queued through the transitions. Location shortcuts and the home control animate their view changes too. The 3D zoom buttons and location changes use short camera transitions.
+
+Browser/system **reduced motion** preferences disable the 2D zoom and tile-fade animations. Map zoom limits, study-area selection checks and the prediction radius remain unchanged.

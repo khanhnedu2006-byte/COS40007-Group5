@@ -23,6 +23,7 @@ Built for **COS40007 — Artificial Intelligence Engineering** at Swinburne Univ
 - **Hanoi only:** map predictions are restricted to the historical 12 urban districts.
 - **Pick a place:** click the map, enter coordinates, or try Hoàn Kiếm, West Lake, Cầu Giấy and Hà Đông.
 - **Understand the region:** typical download speed, a quality level and a 500 m circle. Sampling support identifies sparse regions that need extra grid points.
+- **Switch between 2D and 3D:** use the map's **2D / 3D** buttons for a top-down map or a tilted view with raised building footprints. Prediction circles, tower layers and location selection work in both views.
 - **Focus on performance:** a quiet basemap and a selected location coloured by download quality. Tower markers and nearest-tower connections are optional under Layers.
 - **Use desktop or mobile:** a responsive interface with loading, error and reconnection states.
 

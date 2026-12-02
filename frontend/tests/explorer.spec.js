@@ -37,6 +37,7 @@ test("coordinate entry rejects points in Hanoi outside the study area", async ({
 test("typing coordinates and opening controls do not redraw the map", async ({ page }) => {
   await page.getByRole("button", { name: "Hoàn Kiếm", exact: true }).click();
   await expect(page.locator(".download-value")).toBeVisible();
+  await expect(page.locator(".leaflet-zoom-anim")).toHaveCount(0);
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.evaluate(() => {
     window.mapRedrawCount = 0;

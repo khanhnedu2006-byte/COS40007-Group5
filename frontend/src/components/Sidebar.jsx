@@ -1,14 +1,17 @@
 import Icon from "./Icon.jsx";
 import ResultPanel from "./ResultPanel.jsx";
 import { MODEL_LABELS } from "../models.js";
+import CityIllustration from "./CityIllustration.jsx";
 
 export default function Sidebar({ towerCount, result, error, loading, selected, places, onSelect, disabled, simulatedTowers, onRetry, models, selectedModel, onModelChange, modelsError }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-intro">
+        <CityIllustration />
         <span className="eyebrow"><span className="tiny-line" /> A MORE CONNECTED HANOI</span>
         <h1>Good places.<br /><em>Better signal.</em></h1>
         <p>A little insight before you arrive. Explore mobile internet speeds, one place at a time.</p>
+        <div className="intro-location"><span><Icon name="globe" size={12} /> Hanoi, Vietnam</span><span>4G + 5G</span></div>
       </div>
       <section className="places-section" aria-labelledby="places-heading">
         <div className="section-heading"><h2 id="places-heading">Start somewhere familiar</h2><span>01 — EXPLORE</span></div>
