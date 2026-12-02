@@ -82,8 +82,8 @@ Each script reads `data/processed/hanoi_train.csv` (6,232 tile-quarter rows insi
 
 | Model | Run ID | Mean MAE (Mbps) | Mean RMSE (Mbps) | Mean Level Accuracy | Report |
 | --- | --- | ---: | ---: | ---: | --- |
-| `knn` | `20261127-151000` | 52.94 | 71.01 | 52.35% | `artifacts/reports/cv_knn.csv` |
-| `random_forest` | `20261127-151012` | 51.24 | 68.79 | 52.48% | `artifacts/reports/cv_random_forest.csv` |
+| `knn` | `20261201-193732` | 52.94 | 71.01 | 52.35% | `artifacts/reports/cv_knn.csv` |
+| `random_forest` | `20261201-193745` | 51.24 | 68.79 | 52.48% | `artifacts/reports/cv_random_forest.csv` |
 | `xgboost_only` | `20261127-151029` | 50.71 | 71.96 | 55.06% | `artifacts/reports/cv_xgboost_only.csv` |
 | `hybrid` | `20261127-151044` | 52.54 | 73.78 | 53.41% | `artifacts/reports/cv_hybrid.csv` |
 | `physics_only` | `20261127-151045` | 122.34 | 161.76 | 23.09% | `artifacts/reports/cv_physics_only.csv` |
@@ -140,8 +140,8 @@ python -m speedmap.cli.group_task_model
 
 That exercise's split and metrics are separate from the spatial regional comparison. Its outputs do not replace `area_level_scores` on spatial out-of-fold predictions, and its trained network is not loaded by the regional Web UI.
 
-## Intel scikit-learn acceleration
+## Standard scikit-learn runtime
 
-`patch_sklearn()` is already present before scikit-learn imports in the legacy individual KNN/Random Forest scripts. It does not accelerate the current canonical baseline configuration: haversine/BallTree KNN is unsupported, and the weighted Random Forest with bootstrapping falls back to standard scikit-learn. This was checked with the installed scikit-learn 1.9.1 / scikit-learn-intelex 2026.2.0; verbose dispatch confirmed fallback for both forest fit and predict. Adding patch calls to metrics, splitters, or BallTree helpers would not speed this run.
+The project uses standard `scikit-learn` everywhere; `scikit-learn-intelex` and `patch_sklearn()` calls have been removed from dependencies and training scripts. Benchmarks with `scikit-learn` 1.9.1 and `scikit-learn-intelex` 2026.2.0 confirmed that both `KNNBaseline` (haversine metric with BallTree) and `RandomForestBaseline` (weighted training with bootstrapping) fell back to stock `scikit-learn` while `patch_sklearn()` added ~1.6 s of startup overhead and coupled saved `.joblib` artifacts to Intel runtime dependencies.
 
-The geographic metric and test-count training weights are preserved. No new acceleration dependency or globally patched estimator is introduced by the 500 m change. If settings change to a supported configuration later, patch once before estimator imports and record both library versions; accelerated serialized estimators also require compatible Intel dependencies when loaded. See the [official supported algorithms](https://github.com/uxlfoundation/scikit-learn-intelex/blob/main/doc/sources/algorithms.rst) and [patching guide](https://github.com/uxlfoundation/scikit-learn-intelex/blob/main/doc/sources/patching.rst).
+The geographic metric and test-count training weights are preserved. If settings change to a supported configuration later and Intel acceleration is re-evaluated, see the [official supported algorithms](https://github.com/uxlfoundation/scikit-learn-intelex/blob/main/doc/sources/algorithms.rst) and [patching guide](https://github.com/uxlfoundation/scikit-learn-intelex/blob/main/doc/sources/patching.rst).

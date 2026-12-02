@@ -13,20 +13,12 @@ import hashlib
 
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import GroupKFold
 
-# Apply Intel Extension optimizations before importing any scikit-learn module.
-# Unsupported estimators or parameter combinations automatically use the normal
-# scikit-learn implementation, so the training result remains compatible.
-from sklearnex import patch_sklearn
-
-patch_sklearn()
-
-from sklearn.model_selection import GroupKFold  # noqa: E402
-
-from speedmap import config  # noqa: E402
-from speedmap.artifacts import save_model  # noqa: E402
-from speedmap.evaluation.metrics import mae, rmse  # noqa: E402
-from speedmap.models.baselines import KNNBaseline  # noqa: E402
+from speedmap import config
+from speedmap.artifacts import save_model
+from speedmap.evaluation.metrics import mae, rmse
+from speedmap.models.baselines import KNNBaseline
 
 
 def evaluate_knn(
