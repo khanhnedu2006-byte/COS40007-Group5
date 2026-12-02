@@ -106,3 +106,10 @@ The image installs the package in editable form and uses `/app` as its default d
 `.github/workflows/application.yml` runs Python lint, application/interface tests, notebook-output checks, frontend lint/build, desktop/mobile browser flows, and a Docker Compose smoke test. It is separate from the original TensorFlow training workflow. No deployment or public hosting is configured yet.
 
 Requests and predictions are logged as JSON through Uvicorn, including endpoint, status, duration, clicked coordinates and model version. Model monitoring, quarterly back-tests and retraining belong to the model owner's workflow; the service exposes the information needed to integrate them later.
+
+
+## Cross-platform XGBoost snapshots
+
+Some published joblib bundles contain XGBoost training RNG state that cannot be restored by a different platform's C++ runtime. The artifact loader first uses normal joblib loading. Only an XGBoost `input stream corrupted` failure triggers a scoped inference loader that replaces the serialized RNG state with local runtime state and retries. Trained trees, parameters, metadata, and the artifact file itself remain unchanged. Other corruptions still fail startup.
+
+This fallback is for inference, not resuming an exact training checkpoint. Use the original compatible training environment for checkpoint continuation. The loader logs when the fallback is used, and needs joblib 1.6 or later. No retraining or change to the selected model is required for the affected published bundle.

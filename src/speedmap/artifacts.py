@@ -63,7 +63,29 @@ def load_model(name: str, run_id: str | None = None):
             )
         run_id = latest.read_text(encoding="utf-8").strip()
     run_dir = model_dir / run_id
-    obj = joblib.load(run_dir / "model.joblib")
+    artifact_path = run_dir / "model.joblib"
+    try:
+        try:
+            obj = joblib.load(artifact_path)
+        except Exception as exc:
+            if not (
+                type(exc).__module__.startswith("xgboost")
+                and "input stream corrupted" in str(exc)
+            ):
+                raise
+            from speedmap.model_io import load_for_inference
+
+            obj = load_for_inference(artifact_path)
+    except FileNotFoundError:
+        raise
+    except Exception as exc:
+        raise ValueError(
+            f"Found model artifact at {artifact_path}, but could not deserialize it: "
+            f"{type(exc).__name__}: {exc}. "
+            "This is a model-loading error, not a missing models directory. "
+            "Use a valid bundle exported with compatible Python and estimator versions, "
+            "or rebuild it with python -m speedmap.cli.train_baselines."
+        ) from exc
     metadata = json.loads((run_dir / "metadata.json").read_text(encoding="utf-8"))
     return obj, metadata
 

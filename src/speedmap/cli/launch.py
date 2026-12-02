@@ -296,7 +296,10 @@ def wait_ready(process, url, mode, log_path, frontend=False):
         except (OSError, URLError, ValueError):
             time.sleep(0.25)
             continue
-        verify_mode(status, mode)
+        try:
+            verify_mode(status, mode)
+        except RuntimeError as exc:
+            raise RuntimeError(f"{exc}\nStartup log: {log_path}") from exc
         if frontend:
             with urlopen(WEB_URL, timeout=2) as response:
                 if "Hanoi Signal" not in response.read().decode("utf-8"):
