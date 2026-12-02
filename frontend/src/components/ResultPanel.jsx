@@ -4,10 +4,8 @@ import { MODEL_LABELS } from "../models.js";
 import { formatDistance } from "./SelectedPoint.jsx";
 
 const descriptions = {
-  Poor: "A lighter connection for everyday essentials.",
   Fair: "Room for everyday browsing and video calls.",
-  Good: "Well suited to streaming, working and sharing.",
-  Excellent: "Plenty of headroom for demanding downloads.",
+  Good: "Well suited to streaming, working and demanding downloads.",
 };
 
 export default function ResultPanel({ result, error, loading, selected, onRetry }) {

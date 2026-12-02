@@ -57,8 +57,8 @@ td,th{{border:1px solid #dfe5dc;padding:4px 8px;font-size:13px;text-align:left}}
 {_table([{'gate': k, 'passed': v} for k, v in evaluation['gates'].items()], ['gate', 'passed'])}
 <p>{html.escape(evaluation['comparison'])}</p>
 <h2>Cross-validation (5 spatial folds)</h2>
-{_table(training['folds'], ['fold', 'train_rows', 'test_rows_scored', 'mae', 'rmse', 'level_accuracy'])}
-{_table([{'model': training['model'], **training['cv']}] + [{'model': k, **v} for k, v in training['baselines'].items()], ['model', 'mae', 'rmse', 'level_accuracy'])}
+{_table(training['folds'], ['fold', 'train_rows', 'test_rows_scored', 'mae', 'rmse'])}
+{_table([{'model': training['model'], **training['cv']}] + [{'model': k, **v} for k, v in training['baselines'].items()], ['model', 'mae', 'rmse'])}
 <h2>Data quality</h2>{_table(quality['checks'], ['check', 'passed', 'detail'])}
 <h2>Drift (PSI threshold {drift['psi_threshold']})</h2>
 {_table(drift['features'], ['feature', 'psi', 'ks_pvalue', 'reference_mean', 'new_mean', 'drifted'])}

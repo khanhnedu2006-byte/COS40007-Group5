@@ -43,13 +43,13 @@ def test_weighted_log_mean():
 
 def test_perfect_predictions_score_100_percent():
     s = area_level_scores(TILES, TILES["download_mbps"], min_tests=10)
-    assert s["level_accuracy"] == 1.0 and s["mae_mbps"] == pytest.approx(0)
+    assert s["mae_mbps"] == pytest.approx(0) and s["rmse_mbps"] == pytest.approx(0)
 
 
 def test_no_supported_areas_returns_explicit_missing_metrics():
     scores = area_level_scores(TILES.assign(tests=1), np.ones(len(TILES)), min_tests=30)
     assert scores["n_areas"] == 0 and scores["share_of_clicks_evaluated"] == 0
-    assert scores["mae_mbps"] is None and scores["level_accuracy"] is None
+    assert scores["mae_mbps"] is None and scores["rmse_mbps"] is None
 
 
 @pytest.mark.parametrize(

@@ -160,19 +160,17 @@ Step 3  Conformal prediction (MAPIE) → 80% confidence range
 
 | Level | Download | Reference |
 |---|---|---|
-| Poor | < 15 Mbps | Netflix recommends 15 Mbps for 4K video |
-| Fair | 15 to 100 Mbps | Below the ITU IMT-2020 minimum user experienced rate (100 Mbps, ITU-R M.2410) and the world median (109 Mbps, Ookla, Aug 2026) |
-| Good | 100 to 200 Mbps | Meets the ITU rate, below the Vietnam median |
-| Excellent | ≥ 200 Mbps | At or above the Vietnam median (206 to 220 Mbps, Ookla, Jul–Aug 2026) |
+| Fair | < 100 Mbps | Below the ITU IMT-2020 minimum user experienced rate (100 Mbps, ITU-R M.2410) |
+| Good | ≥ 100 Mbps | Meets the ITU rate |
 
-Q1 2026 Hanoi tiles: Poor 9%, Fair 50%, Good 23%, Excellent 18%. If newer data puts most tiles in Excellent, also check levels against Hanoi quartiles.
+Two levels replace the earlier four (Poor, Fair, Good, Excellent). Q1 2026 Hanoi tiles: Fair 59% (previously Poor 9% + Fair 50%), Good 41% (previously Good 23% + Excellent 18%).
 
 ## 8. Success Targets (from the specification)
 
 | Measure | Target |
 |---|---|
 | Download MAE | Main model at least **10% lower** than the better baseline |
-| Quality level accuracy | ≥ **60%** of test tiles in the correct level |
+| Download RMSE | Main model at least **10% lower** than the better baseline (replaces the earlier quality-level accuracy target) |
 | 80% confidence range | Real value inside the range **75% to 85%** of the time |
 | Response time | < **1 second** per map click |
 

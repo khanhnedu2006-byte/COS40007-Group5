@@ -11,13 +11,12 @@ fitted on all rows under ``artifacts/models/knn``.
 
 import hashlib
 
-import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 from speedmap import config
 from speedmap.artifacts import save_model
-from speedmap.evaluation.metrics import mae, rmse
+from speedmap.evaluation.metrics import METRIC_NAMES, all_metrics, final_fit_row
 from speedmap.models.baselines import KNNBaseline
 
 
@@ -56,19 +55,13 @@ def evaluate_knn(
         )
         actual = test[config.TARGET_COLUMN].to_numpy()
         predicted = model.predict(test)
-        level_matches = [
-            config.quality_level(actual_value) == config.quality_level(predicted_value)
-            for actual_value, predicted_value in zip(actual, predicted)
-        ]
         results.append(
             {
                 "fold": fold,
                 "model": "knn",
                 "train_rows": len(train),
                 "test_rows_scored": len(test),
-                "mae": mae(actual, predicted),
-                "rmse": rmse(actual, predicted),
-                "level_accuracy": float(np.mean(level_matches)),
+                **all_metrics(actual, predicted),
             }
         )
     return pd.DataFrame(results)
@@ -86,7 +79,7 @@ def main() -> None:
     report_path = config.ARTIFACTS_REPORTS / "cv_knn.csv"
     results.to_csv(report_path, index=False)
     metrics = {
-        name: float(results[name].mean()) for name in ("mae", "rmse", "level_accuracy")
+        name: float(results[name].mean()) for name in METRIC_NAMES
     }
 
     final_model = KNNBaseline().fit(
@@ -94,6 +87,10 @@ def main() -> None:
         data[config.TARGET_COLUMN].to_numpy(),
         data["tests"].to_numpy(),
     )
+    fit_row = final_fit_row("knn", final_model, data)
+    fit_path = config.ARTIFACTS_REPORTS / "final_fit_knn.csv"
+    pd.DataFrame([fit_row]).to_csv(fit_path, index=False)
+    metrics.update({f"fit_{k}": v for k, v in fit_row.items() if k in METRIC_NAMES})
     input_digest = hashlib.sha256(config.TRAIN_FILE.read_bytes()).hexdigest()
     run_dir = save_model(
         final_model,
@@ -111,6 +108,7 @@ def main() -> None:
     print(results.to_string(index=False))
     print(f"\nMean fold metrics: {metrics}")
     print(f"Report: {report_path}")
+    print(f"Final-fit (in-sample) report: {fit_path}")
     print(f"Model: {run_dir}")
 
 

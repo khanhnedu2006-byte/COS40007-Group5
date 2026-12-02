@@ -40,17 +40,7 @@ FEATURES = [
 TARGET = "download_mbps"
 TEST_SHARE = 0.2
 MIN_TESTS_FOR_EVAL = 3
-QUALITY_LEVELS = [
-    (15, "Poor"),
-    (100, "Fair"),
-    (200, "Good"),
-    (float("inf"), "Excellent"),
-]
 SEED = 42
-
-
-def quality_level(mbps: float) -> str:
-    return next(name for upper, name in QUALITY_LEVELS if mbps < upper)
 
 
 def prepare(df: pd.DataFrame) -> np.ndarray:
@@ -159,9 +149,6 @@ def main(argv=None) -> None:
     lt, lp = np.log1p(y_true), np.log1p(y_pred)
     r2_log = 1 - np.sum((lt - lp) ** 2) / np.sum((lt - lt.mean()) ** 2)
     base_mae = np.mean(np.abs(y_true - baseline))
-    level_acc = np.mean(
-        [quality_level(a) == quality_level(b) for a, b in zip(y_true, y_pred)]
-    )
 
     metrics = (
         "Hanoi mobile download speed - neural network (TensorFlow)\n"
@@ -175,7 +162,6 @@ def main(argv=None) -> None:
         f"RMSE (Mbps): {rmse:.2f}\n"
         f"R2 (Mbps)      : {r2:.3f}\n"
         f"R2 (log speed) : {r2_log:.3f}\n"
-        f"Quality level accuracy: {level_acc:.1%}\n"
         f"Baseline MAE (median of training set): {base_mae:.2f}\n"
         f"Improvement over baseline: {(1 - mae / base_mae):.1%}\n"
     )

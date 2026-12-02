@@ -11,7 +11,7 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 
 from speedmap import config
 from speedmap.evaluation.area import area_level_scores
-from speedmap.evaluation.metrics import all_metrics, coverage
+from speedmap.evaluation.metrics import METRIC_NAMES, all_metrics, coverage
 from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
 from speedmap.models.conformal import ConformalInterval
 from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
@@ -115,11 +115,21 @@ def evaluate_baselines(
                     **interval_metrics,
                 }
             )
+    if (oof["fold"] == 0).any():
+        raise ValueError("Every tile must receive exactly one held-out prediction")
+    summary = summarise_predictions(
+        df, {name: oof[f"{name}_prediction_mbps"].to_numpy() for name in factories}
+    )
+    return pd.DataFrame(results), oof, summary
+
+
+def summarise_predictions(df: pd.DataFrame, predictions_by_model: dict) -> pd.DataFrame:
+    """Tile and regional metrics per model, ordered by the selection criteria."""
     summaries = []
     eligible = df["tests"].to_numpy() >= config.MIN_TESTS_FOR_EVAL
-    for name in factories:
-        predictions = oof[f"{name}_prediction_mbps"].to_numpy()
-        if (oof["fold"] == 0).any() or not np.isfinite(predictions).all():
+    for name, predictions in predictions_by_model.items():
+        predictions = np.asarray(predictions, dtype=float)
+        if not np.isfinite(predictions).all():
             raise ValueError("Every tile must receive exactly one held-out prediction")
         area = area_level_scores(df, predictions)
         if area["n_areas"] == 0:
@@ -138,11 +148,11 @@ def evaluate_baselines(
                 **{f"area_{k}": v for k, v in area.items()},
             }
         )
-    summary = pd.DataFrame(summaries)
-    summary = summary.sort_values(
-        ["area_mae_mbps", "area_level_accuracy", "model"], ascending=[True, False, True]
-    ).reset_index(drop=True)
-    return pd.DataFrame(results), oof, summary
+    return (
+        pd.DataFrame(summaries)
+        .sort_values(["area_mae_mbps", "area_rmse_mbps", "model"], ascending=True)
+        .reset_index(drop=True)
+    )
 
 
 def split_calibration(
@@ -178,7 +188,7 @@ def cross_validate(
 def summarise(results: pd.DataFrame) -> pd.DataFrame:
     """Mean of each metric per model, sorted by MAE."""
     return (
-        results.groupby("model")[["mae", "rmse", "level_accuracy"]]
+        results.groupby("model")[list(METRIC_NAMES)]
         .mean()
         .sort_values("mae")
     )

@@ -44,7 +44,7 @@ Example from the saved Random Forest regional run:
 }
 ```
 
-- `area_download_mbps`: non-negative regional download estimate, rounded to one decimal. `area_quality_level` uses the same displayed value: Poor <15, Fair <100, Good <200, otherwise Excellent.
+- `area_download_mbps`: non-negative regional download estimate, rounded to one decimal. `area_quality_level` uses the same displayed value: Fair <100, otherwise Good.
 - `area_radius_m`: radius in metres, currently 500; the map draws this circle.
 - `area_points = area_ookla_tiles + area_grid_points`. Model mode samples measured tile centres in the circle, weighted by their test counts. Those counts define sampling support; the output pools model predictions rather than measured speeds.
 - In model mode, with fewer than five measured tiles, add grid points spaced 300 m apart with unit weight, including when there are no measured tiles. Positive `area_grid_points` identifies sparse support. Grid points outside the study-area polygon are excluded, so circles crossing the boundary are sampled only within it.

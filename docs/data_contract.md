@@ -29,7 +29,7 @@ One row = one Ookla tile (about 610 m) in one quarter.
 | theory_mbps | float | 3GPP theoretical speed; empty when feature generation skips physics |
 | sample_weight | float | training weight, e.g. sqrt(tests) |
 | block_id | int | 2 km block, used as CV groups |
-| quality_level | str | Poor / Fair / Good / Excellent from download_mbps |
+| quality_level | str | Fair / Good from download_mbps (Fair <100, Good >=100) |
 
 Model input = `config.FEATURE_COLUMNS`. All features are built by `speedmap.features.point_features.PointFeaturizer`
 from hanoi_towers.csv, hanoi_cells.csv and hanoi_tiles.csv (activity uses device counts only, never speeds).
@@ -91,9 +91,9 @@ KNN uses coordinates only. Random Forest requires the ordered `config.FEATURE_CO
 
 The shared PointFeaturizer uses the same processed tower/cell tables, pooled device activity and reference context grid for training and inference. Baselines exclude the physics column; hybrid and physics-only models require it. Static features and unlabeled activity counts are available across held-out blocks; target speeds never enter those features.
 
-The regional bundle is saved under `artifacts/models/regional/<run>/` with the selected model, ordered input columns, training settings/period, evaluation metrics and SHA-256 input fingerprints. The [training guide](training.md) describes the matching out-of-fold report files and standalone tile-quarter CV reports. Keep processed inputs and artifacts from the same run together, and read quadkeys as strings. Raw downloads (`data/raw/*`) remain excluded from Git, while the canonical runtime/training CSVs (`hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, `hanoi_train.csv`), saved models (`artifacts/models/`), and CV/regional reports (`artifacts/reports/cv_*.csv`, `artifacts/reports/regional/`) are tracked in Git.
+The regional bundle is saved under `artifacts/models/regional/<run>/` with the selected model, ordered input columns, training settings/period, evaluation metrics and SHA-256 input fingerprints. The [training guide](training.md) describes the matching out-of-fold report files and standalone tile-quarter CV reports. Keep processed inputs and artifacts from the same run together, and read quadkeys as strings. Raw downloads (`data/raw/*`) remain excluded from Git, while the canonical runtime/training CSVs (`hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, `hanoi_train.csv`), saved models (`artifacts/models/`), and CV, in-sample and regional reports (`artifacts/reports/cv_*.csv`, `artifacts/reports/final_fit_*.csv`, `artifacts/reports/regional/`) are tracked in Git.
 
-The earlier 1.5 km comparison selected KNN with regional MAE **20.80 Mbps**, quality accuracy **73.84%**, and **80.10%** evaluated-click coverage. These replace earlier informal accuracy claims and are spatial out-of-fold model-selection results. Production sparse-area grid sampling is not measured by this evaluation. See [training.md](training.md) for full results and limitations.
+The earlier 1.5 km comparison (scored under the former four quality levels) selected KNN with regional MAE **20.80 Mbps**, quality accuracy **73.84%**, and **80.10%** evaluated-click coverage. These replace earlier informal accuracy claims and are spatial out-of-fold model-selection results. Production sparse-area grid sampling is not measured by this evaluation. See [training.md](training.md) for full results and limitations.
 
 # 500 m regional output
 

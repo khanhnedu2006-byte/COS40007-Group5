@@ -10,7 +10,12 @@ import sklearn
 from speedmap import config
 from speedmap.artifacts import save_model
 from speedmap.data.boundary import require_study_area
-from speedmap.evaluation.cv import BASELINES, REGIONAL_MODELS, evaluate_baselines
+from speedmap.evaluation.cv import (
+    BASELINES,
+    REGIONAL_MODELS,
+    evaluate_baselines,
+    summarise_predictions,
+)
 from speedmap.features.build import validate_training_table
 
 
@@ -48,6 +53,13 @@ def _train(factories, include_physics):
             tiles, tiles[config.TARGET_COLUMN].to_numpy(), weights
         )
     final_model = models[winner]
+    # In-sample scores of the all-data models: optimistic, shown next to the
+    # out-of-fold summary to expose overfitting. Selection uses only the latter.
+    fit_summary = summarise_predictions(
+        tiles, {name: model.predict(tiles) for name, model in models.items()}
+    )
+    fit_summary.insert(1, "evaluation", "in_sample")
+    summary.insert(1, "evaluation", "out_of_fold")
 
     inputs = [
         config.OOKLA_RAW_FILE,
@@ -80,10 +92,20 @@ def _train(factories, include_physics):
         "model_settings": {
             name: factory().get_params() for name, factory in factories.items()
         },
-        "selection": "lowest area MAE, then highest area level accuracy, then model name",
+        "selection": "lowest area MAE, then lowest area RMSE, then model name",
         "evaluation": "spatial out-of-fold; model-selection estimate, not independent holdout",
     }
-    metrics = summary.iloc[0].drop("model").to_dict()
+    metrics = summary.iloc[0].drop(["model", "evaluation"]).to_dict()
+    metrics.update(
+        {
+            f"fit_{key}": value
+            for key, value in fit_summary.set_index("model")
+            .loc[winner]
+            .drop("evaluation")
+            .to_dict()
+            .items()
+        }
+    )
     bundle = {
         "kind": "regional_model" if include_physics else "regional_baseline",
         "model": final_model,
@@ -107,6 +129,7 @@ def _train(factories, include_physics):
     folds.to_csv(report_dir / "fold_metrics.csv", index=False)
     oof.to_csv(report_dir / "out_of_fold.csv", index=False)
     summary.to_csv(report_dir / "summary.csv", index=False)
+    fit_summary.to_csv(report_dir / "final_fit_summary.csv", index=False)
     (report_dir / "manifest.json").write_text(
         json.dumps(
             {"run_id": run_dir.name, "selected_model": winner, **provenance}, indent=2
@@ -114,6 +137,9 @@ def _train(factories, include_physics):
         encoding="utf-8",
     )
     (report_root / "LATEST").write_text(run_dir.name, encoding="utf-8")
+    print("Out-of-fold (held-out blocks):")
     print(summary.to_string(index=False))
+    print("Final all-data fit (in-sample, optimistic):")
+    print(fit_summary.to_string(index=False))
     print(f"Selected model: {winner}\nModel: {run_dir}\nReports: {report_dir}")
     return run_dir, report_dir

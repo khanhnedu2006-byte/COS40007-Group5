@@ -23,9 +23,10 @@ MODE_MAP = {
     "UMTS": "3G",
 }
 
-# Ngưỡng download theo bảng mức trong spec (Mbps)
-TIER_BINS = [-np.inf, 15, 100, 200, np.inf]
-TIER_LABELS = ["Poor", "Fair", "Good", "Excellent"]
+# Two download quality levels (Mbps), the same cut as config.QUALITY_LEVELS:
+# Fair below 100 (the ITU IMT-2020 minimum user experienced rate), Good from 100 upward
+TIER_BINS = [-np.inf, 100, np.inf]
+TIER_LABELS = ["Fair", "Good"]
 
 
 def load_traces(raw_dir: Path) -> pd.DataFrame:

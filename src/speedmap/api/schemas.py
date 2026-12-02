@@ -42,7 +42,7 @@ class PredictionResponse(BaseModel):
     latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
     longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
     area_download_mbps: float | None = Field(default=None, ge=0, allow_inf_nan=False)
-    area_quality_level: Literal["Poor", "Fair", "Good", "Excellent"] | None = None
+    area_quality_level: Literal["Fair", "Good"] | None = None
     area_radius_m: float = Field(
         default=config.AREA_RADIUS_M, gt=0, allow_inf_nan=False
     )
@@ -68,7 +68,7 @@ class PredictionResponse(BaseModel):
     download_high: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     upload_mbps: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     latency_ms: float | None = Field(default=None, ge=0, allow_inf_nan=False)
-    quality_level: Literal["Poor", "Fair", "Good", "Excellent"] | None = None
+    quality_level: Literal["Fair", "Good"] | None = None
     theory_mbps: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     local_effect_mbps: float | None = Field(default=None, allow_inf_nan=False)
     interval_kind: Literal["illustrative", "conformal", "neighbour_spread"] | None = (

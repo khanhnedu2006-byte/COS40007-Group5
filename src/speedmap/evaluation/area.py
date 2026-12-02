@@ -7,7 +7,7 @@ Use out-of-fold predictions from spatial block CV, otherwise the score is too op
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, mean_absolute_error
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.neighbors import BallTree
 
 from speedmap import config
@@ -48,10 +48,10 @@ def area_level_scores(
             "radius_m": radius_m,
             "n_areas": 0,
             "share_of_clicks_evaluated": 0.0,
-            "level_accuracy": None,
-            "within_one_level": None,
-            "majority_baseline": None,
             "mae_mbps": None,
+            "rmse_mbps": None,
+            "r2_mbps": None,
+            "bias_mbps": None,
         }
     truth = np.expm1(
         [np.average(true_log[ix], weights=tests[ix]) for ix, k in zip(idx, keep) if k]
@@ -59,14 +59,12 @@ def area_level_scores(
     pred = np.expm1(
         [np.average(pred_log[ix], weights=tests[ix]) for ix, k in zip(idx, keep) if k]
     )
-    upper = [u for u, _ in config.QUALITY_LEVELS[:-1]]
-    lt, lp = np.digitize(truth, upper), np.digitize(pred, upper)
     return {
         "radius_m": radius_m,
         "n_areas": int(keep.sum()),
         "share_of_clicks_evaluated": float(keep.mean()),
-        "level_accuracy": float(accuracy_score(lt, lp)),
-        "within_one_level": float(np.mean(np.abs(lt - lp) <= 1)),
-        "majority_baseline": float(np.bincount(lt).max() / len(lt)),
         "mae_mbps": float(mean_absolute_error(truth, pred)),
+        "rmse_mbps": float(root_mean_squared_error(truth, pred)),
+        "r2_mbps": float(r2_score(truth, pred)) if len(truth) > 1 else None,
+        "bias_mbps": float(np.mean(pred - truth)),
     }
