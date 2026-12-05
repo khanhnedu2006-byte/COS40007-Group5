@@ -1,0 +1,125 @@
+{
+  "name": "regional",
+  "run_id": "20261203-192837",
+  "created_at": "2026-12-03T19:28:37",
+  "feature_columns": [
+    "latitude",
+    "longitude",
+    "dist_nearest_tower_m",
+    "towers_500m",
+    "towers_1km",
+    "cells_1km",
+    "cells_2km",
+    "operators_1km",
+    "center_km",
+    "own_devices",
+    "devices_1km",
+    "devices_2km",
+    "devices_5km",
+    "tiles_1km",
+    "tiles_2km",
+    "population_500m",
+    "population_1km",
+    "builtup_500m",
+    "builtup_1km",
+    "trees_1km",
+    "cropland_1km",
+    "water_1km",
+    "elevation_m",
+    "slope_deg",
+    "roads_km_1km",
+    "pois_1km"
+  ],
+  "metrics": {
+    "tile_mae": 33.10588277729919,
+    "tile_rmse": 44.501303470481865,
+    "tile_r2": 0.28625401384004134,
+    "tile_median_ae": 25.63585869438606,
+    "tile_bias": 0.6224174115509538,
+    "area_radius_m": 500,
+    "area_n_areas": 549,
+    "area_share_of_clicks_evaluated": 0.6443661971830986,
+    "area_mae_mbps": 28.875483998971998,
+    "area_rmse_mbps": 37.38633763198934,
+    "area_r2_mbps": 0.20691720132276925,
+    "area_bias_mbps": -0.7379267967680144,
+    "fit_tile_mae": 21.438486349440762,
+    "fit_tile_rmse": 32.252870971782116,
+    "fit_tile_r2": 0.6250831379271686,
+    "fit_tile_median_ae": 15.181644822806035,
+    "fit_tile_bias": 0.655013070977425,
+    "fit_area_radius_m": 500,
+    "fit_area_n_areas": 549,
+    "fit_area_share_of_clicks_evaluated": 0.6443661971830986,
+    "fit_area_mae_mbps": 15.780073436347942,
+    "fit_area_rmse_mbps": 21.888515235565606,
+    "fit_area_r2_mbps": 0.7281525339845863,
+    "fit_area_bias_mbps": -0.0512090372585521
+  },
+  "params": {
+    "n_estimators": 300,
+    "min_samples_leaf": 5,
+    "random_state": 42,
+    "context_imputation": "training median; all-empty columns use zero"
+  },
+  "notes": "Selected random_forest using pooled-tile spatial out-of-fold regional MAE.",
+  "provenance": {
+    "input_sha256": {
+      "data/raw/ookla_hanoi_mobile.csv": "e884cedae96abe99fff7e6e4e2cb9acbaf7d1062da5cf900f4bfc28fc6f318de",
+      "data/raw/452.csv.gz": "fe0d38b5f117e027a80f0d0f768a248e3b286329827d7208f159341a799f269c",
+      "data/raw/osm_comm_towers.csv": "1af6cfcd9ad79307fbc4e6151e621a7270066258db5a30f9c57f5c54f29c7108",
+      "data/processed/hanoi_tiles.csv": "b461148136aec5e3ad7d673980a30f85b9f66ab7c8907b9bba33fb79ebace62f",
+      "data/interim/hanoi_towers.csv": "1e57e97259febe7a1b9e79bfe587591799035ed2343abb783cc9cd96b369324c",
+      "data/interim/hanoi_cells.csv": "396d20a8afd1b51e725736d6cd1d71436607b88a1eec5ce0ad3145943b3dad27",
+      "data/reference/hanoi_inner_boundary.geojson": "9df1a4cafad4a1418c22f2361ab779c639327c63bdc54d3f31ec2d3d2f38c408",
+      "data/reference/hanoi_context_grid.npz": "9d0fdcedbcc4745e5940c7596700660c6a47cd53e4316919d99fc3009a15a219"
+    },
+    "sklearn_version": "1.9.1",
+    "training_rows": 852,
+    "pool_quarters": 4,
+    "first_quarter": "2025-4",
+    "last_quarter": "2026-3",
+    "cv_folds": 5,
+    "spatial_block_km": 2.0,
+    "area_radius_m": 500,
+    "area_min_tests": 30,
+    "model_settings": {
+      "knn": {
+        "n_neighbors": 10,
+        "weights": "uniform",
+        "metric": "haversine"
+      },
+      "random_forest": {
+        "n_estimators": 300,
+        "min_samples_leaf": 5,
+        "random_state": 42,
+        "context_imputation": "training median; all-empty columns use zero"
+      },
+      "hybrid": {
+        "n_estimators": 600,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "random_state": 42
+      },
+      "physics_only": {},
+      "xgboost_only": {
+        "n_estimators": 600,
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "random_state": 42
+      }
+    },
+    "selection": "lowest area MAE, then lowest area RMSE, then model name",
+    "evaluation": "spatial out-of-fold; model-selection estimate, not independent holdout"
+  },
+  "data_fingerprints": {
+    "towers": "1e57e97259febe7a1b9e79bfe587591799035ed2343abb783cc9cd96b369324c",
+    "training": "6aa93b92aec4ab150f92afb8a2c7c1bbbc726376cab090a5738dc8109f7efef2",
+    "tiles": "b461148136aec5e3ad7d673980a30f85b9f66ab7c8907b9bba33fb79ebace62f",
+    "boundary": "9df1a4cafad4a1418c22f2361ab779c639327c63bdc54d3f31ec2d3d2f38c408"
+  }
+}

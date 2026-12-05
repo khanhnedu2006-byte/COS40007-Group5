@@ -1,5 +1,9 @@
 """Evaluation metrics.   Owner: Person 2"""
 
+import json
+import math
+from pathlib import Path
+
 import numpy as np
 from sklearn.metrics import (
     mean_absolute_error,
@@ -77,3 +81,28 @@ def final_fit_row(name: str, model, data) -> dict:
         "rows_scored": len(scored),
         **all_metrics(scored[config.TARGET_COLUMN].to_numpy(dtype=float), predicted),
     }
+
+
+def _json_safe(value):
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, (np.floating, float)):
+        num = float(value)
+        return None if not math.isfinite(num) else num
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
+
+
+def write_json_report(path: Path, payload) -> Path:
+    """Write a JSON report with finite numbers (NaN/Inf mapped to null)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(_json_safe(payload), indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    return path

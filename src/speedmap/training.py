@@ -16,6 +16,7 @@ from speedmap.evaluation.cv import (
     evaluate_baselines,
     summarise_predictions,
 )
+from speedmap.evaluation.metrics import write_json_report
 from speedmap.features.build import validate_training_table
 
 
@@ -129,7 +130,10 @@ def _train(factories, include_physics):
     folds.to_csv(report_dir / "fold_metrics.csv", index=False)
     oof.to_csv(report_dir / "out_of_fold.csv", index=False)
     summary.to_csv(report_dir / "summary.csv", index=False)
-    fit_summary.to_csv(report_dir / "final_fit_summary.csv", index=False)
+    write_json_report(
+        report_dir / "final_fit_summary.json",
+        fit_summary.to_dict(orient="records"),
+    )
     (report_dir / "manifest.json").write_text(
         json.dumps(
             {"run_id": run_dir.name, "selected_model": winner, **provenance}, indent=2

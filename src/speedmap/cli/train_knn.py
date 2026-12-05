@@ -16,7 +16,12 @@ from sklearn.model_selection import GroupKFold
 
 from speedmap import config
 from speedmap.artifacts import save_model
-from speedmap.evaluation.metrics import METRIC_NAMES, all_metrics, final_fit_row
+from speedmap.evaluation.metrics import (
+    METRIC_NAMES,
+    all_metrics,
+    final_fit_row,
+    write_json_report,
+)
 from speedmap.models.baselines import KNNBaseline
 
 
@@ -88,8 +93,8 @@ def main() -> None:
         data["tests"].to_numpy(),
     )
     fit_row = final_fit_row("knn", final_model, data)
-    fit_path = config.ARTIFACTS_REPORTS / "final_fit_knn.csv"
-    pd.DataFrame([fit_row]).to_csv(fit_path, index=False)
+    fit_path = config.ARTIFACTS_REPORTS / "final_fit_knn.json"
+    write_json_report(fit_path, fit_row)
     metrics.update({f"fit_{k}": v for k, v in fit_row.items() if k in METRIC_NAMES})
     input_digest = hashlib.sha256(config.TRAIN_FILE.read_bytes()).hexdigest()
     run_dir = save_model(

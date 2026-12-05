@@ -173,9 +173,9 @@ This creates the processed cell/tower tables, pools the latest four quarters int
 
 The feature step skips physics by default and leaves the unused `theory_mbps` column empty. For the five-model comparison, install `requirements-model.txt`, rebuild with `python -m speedmap.cli.run_pipeline --step features --include-physics`, then run `python -m speedmap.cli.run_pipeline --step hybrid`.
 
-The model is saved under `artifacts/models/regional/<run>/`. Evidence is saved under `artifacts/reports/regional/<run>/`: `summary.csv`, `final_fit_summary.csv`, `fold_metrics.csv`, `out_of_fold.csv` and `manifest.json`. Each parent directory has a `LATEST` pointer. Read the [training and evaluation guide](docs/training.md) for metric definitions and limitations. The older individual baseline scripts evaluate tile-quarter data and do not create the app's regional bundle.
+The model is saved under `artifacts/models/regional/<run>/`. Evidence is saved under `artifacts/reports/regional/<run>/`: `summary.csv`, `final_fit_summary.json`, `fold_metrics.csv`, `out_of_fold.csv` and `manifest.json`. Each parent directory has a `LATEST` pointer. Read the [training and evaluation guide](docs/training.md) for metric definitions and limitations. The older individual baseline scripts evaluate tile-quarter data and do not create the app's regional bundle.
 
-The current **500 m** five-model run (`20261202-162512`) selected **Random Forest** on the 12-district study area: regional MAE **28.88 Mbps**, RMSE **37.39 Mbps** and R² **0.21**, across **549 of 852** tile-centred regions meeting the 30-test threshold. These are spatial out-of-fold model-selection results, not an independent holdout estimate; the all-data (in-sample) fit is reported separately in `final_fit_summary.csv`. See the [training guide](docs/training.md).
+The current **500 m** five-model run (`20261202-162512`) selected **Random Forest** on the 12-district study area: regional MAE **28.88 Mbps**, RMSE **37.39 Mbps** and R² **0.21**, across **549 of 852** tile-centred regions meeting the 30-test threshold. These are spatial out-of-fold model-selection results, not an independent holdout estimate; the all-data (in-sample) fit is reported separately in `final_fit_summary.json`. See the [training guide](docs/training.md).
 
 Double-click **`start.bat`**, or start the backend manually on macOS/Linux:
 
@@ -304,6 +304,7 @@ Both workflows target pushes and pull requests to `main` and support manual runs
 - [Training data contract](docs/data_contract.md)
 - [Models and how they work](docs/models.md)
 - [Regional training, evaluation and results](docs/training.md)
+- [How evaluation works](docs/evaluation.md)
 - [Project background, scope and decisions](PROJECT_CONTEXT.md)
 
 ## Data and attribution

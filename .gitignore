@@ -28,7 +28,7 @@ artifacts/reports/*
 !artifacts/reports/cv_xgboost_only.csv
 !artifacts/reports/cv_hybrid.csv
 !artifacts/reports/cv_physics_only.csv
-!artifacts/reports/final_fit_*.csv
+!artifacts/reports/final_fit_*.json
 !artifacts/reports/regional/
 
 # Kết quả do model.py tạo ra (pipeline upload thành artefact)

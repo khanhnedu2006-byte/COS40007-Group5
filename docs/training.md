@@ -58,7 +58,7 @@ Evidence is saved to `artifacts/reports/regional/<run>/` and `artifacts/reports/
 - `fold_metrics.csv`: held-out tile metrics and row counts for each fold/model.
 - `out_of_fold.csv`: row position, quadkey, coordinates, block, tests, measured target, fold ID, and each model's prediction. Read with `dtype={"quadkey": str}`.
 - `summary.csv`: pooled held-out tile metrics and regional metrics (`evaluation = out_of_fold`), ordered by selection criteria. A mean of fold metrics may differ from the pooled metric because fold sizes differ.
-- `final_fit_summary.csv`: the same columns for each all-data model scored on its own training tiles (`evaluation = in_sample`). Optimistic by construction; compare it with `summary.csv` to see overfitting. It plays no part in selection.
+- `final_fit_summary.json`: the same columns for each all-data model scored on its own training tiles (`evaluation = in_sample`). Optimistic by construction; compare it with `summary.csv` to see overfitting. It plays no part in selection.
 - `manifest.json`: selected model, settings for both candidates, training period, scikit-learn version and SHA-256 fingerprints of available input files. The same provenance is embedded in model metadata. The shared registry also records canonical data fingerprints and verifies them at model startup to reject stale inputs. The report directory has its own `LATEST` pointer.
 
 Use a compatible runtime, including the recorded scikit-learn version, to load joblib artifacts. Supply the matching processed tiles, towers, cells and context grid when serving them. Pin the run with `SPEEDMAP_MODEL_RUN` and restart the API after changing it.
@@ -67,7 +67,7 @@ Use a compatible runtime, including the recorded scikit-learn version, to load j
 
 Run `20261202-162512` compared all five models on 852 pooled tiles (803 with at least three tests are scored at tile level). Random Forest was selected with regional MAE **28.88 Mbps** and RMSE **37.39 Mbps** (R² 0.207, bias -0.74 Mbps). The 549 qualifying circles represent **64.44%** of tile-centred circles. Models are scored only on download speed in Mbps; quality levels play no part in selection.
 
-Each model has two sets of numbers. **Out-of-fold (CV)** predictions come from models that never saw the tile's spatial block, so they are the honest estimate and the only ones used for selection. **In-sample (fit)** numbers score the final all-data model on the same tiles it was trained on (`final_fit_summary.csv`). They are optimistic by construction, and a large gap between the two shows overfitting. Bias is the mean signed error (negative means under-prediction).
+Each model has two sets of numbers. **Out-of-fold (CV)** predictions come from models that never saw the tile's spatial block, so they are the honest estimate and the only ones used for selection. **In-sample (fit)** numbers score the final all-data model on the same tiles it was trained on (`final_fit_summary.json`). They are optimistic by construction, and a large gap between the two shows overfitting. Bias is the mean signed error (negative means under-prediction).
 
 Regional (500 m circles, 549 evaluated):
 
@@ -103,15 +103,15 @@ python -m speedmap.cli.train_hybrid
 python -m speedmap.cli.train_physics_only
 ```
 
-Each script reads `data/processed/hanoi_train.csv` (6,232 tile-quarter rows inside the 12-district study area), runs five spatial `GroupKFold` splits grouped by `block_id` scoring test rows with `tests >= 3`, writes `artifacts/reports/cv_<model>.csv` (`fold,model,train_rows,test_rows_scored,mae,rmse,r2,median_ae,bias`), writes the in-sample report `artifacts/reports/final_fit_<model>.csv`, and saves the all-row fit under `artifacts/models/<model>/<run>/` with a `LATEST` pointer. These evaluate tile-quarter data rather than 500 m pooled regions and do not create or update the Web UI's `regional` bundle.
+Each script reads `data/processed/hanoi_train.csv` (6,232 tile-quarter rows inside the 12-district study area), runs five spatial `GroupKFold` splits grouped by `block_id` scoring test rows with `tests >= 3`, writes `artifacts/reports/cv_<model>.csv` (`fold,model,train_rows,test_rows_scored,mae,rmse,r2,median_ae,bias`), writes the in-sample report `artifacts/reports/final_fit_<model>.json`, and saves the all-row fit under `artifacts/models/<model>/<run>/` with a `LATEST` pointer. These evaluate tile-quarter data rather than 500 m pooled regions and do not create or update the Web UI's `regional` bundle.
 
 | Model | Run ID | CV MAE (Mbps) | CV RMSE (Mbps) | CV R² | CV median AE (Mbps) | CV bias (Mbps) | Fit MAE | Fit RMSE | Fit R² | Reports |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `knn` | `20261202-162513` | 52.94 | 71.01 | 0.025 | 42.54 | -5.54 | 49.69 | 67.02 | 0.142 | `artifacts/reports/cv_knn.csv`, `final_fit_knn.csv` |
-| `random_forest` | `20261202-162524` | 51.24 | 68.79 | 0.086 | 41.92 | -1.43 | 42.73 | 59.02 | 0.334 | `artifacts/reports/cv_random_forest.csv`, `final_fit_random_forest.csv` |
-| `xgboost_only` | `20261202-162533` | 50.71 | 71.96 | -0.000 | 37.98 | -18.55 | 42.25 | 61.59 | 0.275 | `artifacts/reports/cv_xgboost_only.csv`, `final_fit_xgboost_only.csv` |
-| `hybrid` | `20261202-162543` | 52.54 | 73.78 | -0.052 | 39.63 | -18.02 | 42.14 | 61.45 | 0.278 | `artifacts/reports/cv_hybrid.csv`, `final_fit_hybrid.csv` |
-| `physics_only` | `20261202-162544` | 122.34 | 161.76 | -4.083 | 97.89 | -43.10 | 122.33 | 162.14 | -4.023 | `artifacts/reports/cv_physics_only.csv`, `final_fit_physics_only.csv` |
+| `knn` | `20261202-162513` | 52.94 | 71.01 | 0.025 | 42.54 | -5.54 | 49.69 | 67.02 | 0.142 | `artifacts/reports/cv_knn.csv`, `final_fit_knn.json` |
+| `random_forest` | `20261202-162524` | 51.24 | 68.79 | 0.086 | 41.92 | -1.43 | 42.73 | 59.02 | 0.334 | `artifacts/reports/cv_random_forest.csv`, `final_fit_random_forest.json` |
+| `xgboost_only` | `20261202-162533` | 50.71 | 71.96 | -0.000 | 37.98 | -18.55 | 42.25 | 61.59 | 0.275 | `artifacts/reports/cv_xgboost_only.csv`, `final_fit_xgboost_only.json` |
+| `hybrid` | `20261202-162543` | 52.54 | 73.78 | -0.052 | 39.63 | -18.02 | 42.14 | 61.45 | 0.278 | `artifacts/reports/cv_hybrid.csv`, `final_fit_hybrid.json` |
+| `physics_only` | `20261202-162544` | 122.34 | 161.76 | -4.083 | 97.89 | -43.10 | 122.33 | 162.14 | -4.023 | `artifacts/reports/cv_physics_only.csv`, `final_fit_physics_only.json` |
 
 CV columns are means over the five spatial folds; Fit columns score the all-row model on its own 5,442 scored tile-quarter rows (in-sample, optimistic). Both use download speed in Mbps only.
 
@@ -147,7 +147,7 @@ Evaluation uses measured tile centres only. Sparse production circles add grid s
 
 ## Run the trained model and repeat evaluation
 
-The training command evaluates first, then saves the all-data fit; rerun `python -m speedmap.cli.train_baselines` to repeat the comparison and create a new model/report run. Training-set (in-sample) scores are saved separately as `final_fit_summary.csv`, never substituted for the OOF report. Inspect `summary.csv` for regional metrics and `out_of_fold.csv` for individual held-out predictions and fold IDs.
+The training command evaluates first, then saves the all-data fit; rerun `python -m speedmap.cli.train_baselines` to repeat the comparison and create a new model/report run. Training-set (in-sample) scores are saved separately as `final_fit_summary.json`, never substituted for the OOF report. Inspect `summary.csv` for regional metrics and `out_of_fold.csv` for individual held-out predictions and fold IDs.
 
 Start `python -m speedmap.cli.launch model` or follow [Run the Web UI](running_web_ui.md). `actual` mode also selects the registered regional model when present; `data` mode displays recorded regional measurements without evaluating a trained model. Data mode's observed averages are not a CV accuracy report.
 
