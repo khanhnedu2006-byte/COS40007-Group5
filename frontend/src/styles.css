@@ -101,11 +101,11 @@ button { border: 0; }
 .download-value > span { font-size: 13px; letter-spacing: 0; font-weight: 400; color: #8b9781; margin-left: 9px; }
 .quality-badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; background: #eaf3e4; color: #4a7951; font-size: 9px; font-weight: 600; padding: 5px 9px; margin-top: 3px; }
 .quality-badge > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.quality-poor { color: #ab604c; background: #faeae3; }.quality-fair { color: #9e792d; background: #faf1d9; }.quality-excellent { color: #17756d; background: #dff2ec; }
+.quality-fair { color: #9e792d; background: #faf1d9; }
 .quality-description { margin-top: 10px; color: #8c9783; font-size: 9px; line-height: 1.7; }
 .area-context { margin: 18px 0 6px; font-size: 12px; color: #49633e; line-height: 1.6; }
 .area-support { margin: 0 0 18px; font-size: 11px; color: #69785e; line-height: 1.6; }
-.quality-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-top: 17px; }
+.quality-scale { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding-top: 17px; }
 .quality-scale > div { opacity: .55; }.quality-scale > .is-active { opacity: 1; }
 .quality-bar { height: 3px; width: 100%; display: block; border-radius: 2px; margin-bottom: 7px; }
 .quality-scale strong { display: block; font-size: 7px; font-weight: 600; }.quality-scale div > span:last-child { color: #8c9881; font-size: 7px; display: block; margin-top: 2px; }

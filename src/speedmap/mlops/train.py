@@ -42,12 +42,9 @@ def build_model(params: dict):
 
 
 def scores(actual: np.ndarray, predicted: np.ndarray) -> dict:
-    levels_a = [config.quality_level(v) for v in actual]
-    levels_p = [config.quality_level(v) for v in predicted]
     return {
         "mae": round(float(np.mean(np.abs(actual - predicted))), 3),
         "rmse": round(float(np.sqrt(np.mean((actual - predicted) ** 2))), 3),
-        "level_accuracy": round(float(np.mean([a == p for a, p in zip(levels_a, levels_p)])), 4),
     }
 
 

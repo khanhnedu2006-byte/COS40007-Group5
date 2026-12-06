@@ -5,11 +5,19 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
-from sklearn.metrics import accuracy_score, mean_absolute_error, root_mean_squared_error
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
 from speedmap import config, training
 from speedmap.evaluation.cv import evaluate_baselines, spatial_folds
-from speedmap.evaluation.metrics import level_accuracy, mae, rmse
+from speedmap.evaluation.metrics import (
+    all_metrics,
+    bias,
+    mae,
+    median_ae,
+    r2,
+    rmse,
+    write_json_report,
+)
 from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
 
 
@@ -30,15 +38,21 @@ def tile_rows(n=36):
     return rows
 
 
-def test_metrics_use_standard_definitions_and_exact_quality_boundaries():
+def test_metrics_use_standard_definitions():
     truth = np.array([14.9, 15, 99.9, 100, 199.9, 200])
     pred = np.array([15, 15, 100, 100, 200, 200])
     assert mae(truth, pred) == mean_absolute_error(truth, pred)
     assert rmse(truth, pred) == root_mean_squared_error(truth, pred)
-    assert level_accuracy(truth, pred) == accuracy_score(
-        ["Poor", "Fair", "Fair", "Good", "Good", "Excellent"],
-        ["Fair", "Fair", "Good", "Good", "Excellent", "Excellent"],
-    )
+
+
+def test_extra_metrics_definitions():
+    truth = np.array([10.0, 20.0, 40.0])
+    pred = np.array([12.0, 18.0, 50.0])
+    assert bias(truth, pred) == pytest.approx(10 / 3)
+    assert median_ae(truth, pred) == 2.0
+    assert r2(truth, pred) == pytest.approx(r2_score(truth, pred))
+    assert np.isnan(r2([5.0, 5.0], [5.0, 6.0]))
+    assert set(all_metrics(truth, pred)) == {"mae", "rmse", "r2", "median_ae", "bias"}
 
 
 def test_oof_predictions_are_aligned_and_every_block_is_held_out():
@@ -133,4 +147,44 @@ def test_training_saves_selection_evidence_and_reloadable_model(tmp_path, monkey
         json.loads((report_dir / "manifest.json").read_text())["selected_model"]
         == bundle["model_name"]
     )
+    assert (report_dir / "final_fit_summary.json").is_file()
+    assert not (report_dir / "final_fit_summary.csv").exists()
+    fit_summary = json.loads((report_dir / "final_fit_summary.json").read_text())
+    assert isinstance(fit_summary, list)
+    assert {row["model"] for row in fit_summary} == set(factories)
+    assert all(row["evaluation"] == "in_sample" for row in fit_summary)
     np.testing.assert_equal(len(bundle["model"].predict(rows)), len(rows))
+
+
+def test_write_json_report_handles_numpy_and_nan(tmp_path):
+    single_path = write_json_report(
+        tmp_path / "single.json",
+        {
+            "model": "knn",
+            "rows_scored": np.int64(10),
+            "mae": np.float64(12.5),
+            "r2": float("nan"),
+            "ok": np.bool_(True),
+        },
+    )
+    single = json.loads(single_path.read_text(encoding="utf-8"))
+    assert single == {
+        "model": "knn",
+        "rows_scored": 10,
+        "mae": 12.5,
+        "r2": None,
+        "ok": True,
+    }
+
+    list_path = write_json_report(
+        tmp_path / "summary.json",
+        [
+            {"model": "a", "r2": np.float64(0.5)},
+            {"model": "b", "r2": np.float64("inf")},
+        ],
+    )
+    rows = json.loads(list_path.read_text(encoding="utf-8"))
+    assert rows == [
+        {"model": "a", "r2": 0.5},
+        {"model": "b", "r2": None},
+    ]

@@ -1,5 +1,7 @@
 """Physics-guided models, spatial calibration and regional integration."""
 
+import json
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -112,6 +114,9 @@ def test_regional_training_saves_a_reloadable_winner(tmp_path, monkeypatch):
     assert bundle["model_name"] in factories
     assert meta["feature_columns"] == bundle["model"].columns
     assert len(pd.read_csv(report_dir / "out_of_fold.csv")) == len(rows)
+    assert (report_dir / "final_fit_summary.json").is_file()
+    fit_summary = json.loads((report_dir / "final_fit_summary.json").read_text())
+    assert {row["model"] for row in fit_summary} == set(factories)
     assert np.isfinite(bundle["model"].predict(rows)).all()
 
 
@@ -129,7 +134,9 @@ def test_standalone_cv_evaluators_return_expected_schema():
         "test_rows_scored",
         "mae",
         "rmse",
-        "level_accuracy",
+        "r2",
+        "median_ae",
+        "bias",
     ]
     fast_params = {"n_estimators": 2, "max_depth": 2, "n_jobs": 1}
     checks = [
@@ -143,4 +150,3 @@ def test_standalone_cv_evaluators_return_expected_schema():
         assert (frame["model"] == name).all()
         assert np.isfinite(frame[["mae", "rmse"]]).all().all()
         assert (frame[["mae", "rmse"]] >= 0).all().all()
-        assert frame["level_accuracy"].between(0, 1).all()

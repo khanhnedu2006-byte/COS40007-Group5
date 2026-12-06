@@ -80,10 +80,8 @@ CONFIDENCE_LEVEL = 0.80
 
 # Mức chất lượng theo download (Mbps), xem mục 5.1 của spec
 QUALITY_LEVELS = [
-    (15, "Poor"),
     (100, "Fair"),
-    (200, "Good"),
-    (float("inf"), "Excellent"),
+    (float("inf"), "Good"),
 ]
 
 # Hợp đồng dữ liệu giữa phần dữ liệu và phần model, xem docs/data_contract.md
