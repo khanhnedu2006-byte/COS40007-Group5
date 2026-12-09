@@ -6,7 +6,7 @@ For an overview of each candidate, see [Models](models.md).
 
 ## Prerequisites
 
-Use the Python environment from [Fetch and prepare data](fetching_data.md). With it active, install `python -m pip install -r requirements-dev.txt` and `python -m pip install -e . --no-deps`. Baseline commands do not require TensorFlow or XGBoost; the full three-model comparison and standalone XGBoost trainer require `requirements-model.txt`. Raw data (`data/raw/*`) is excluded from Git, while the canonical interim/processed tables (`hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, `hanoi_train.csv`), saved models, and CV/regional reports are tracked in Git so a fresh clone can serve or retrain without re-fetching raw inputs unless rebuilding from scratch.
+Use the Python environment from [Fetch and prepare data](fetching_data.md). With it active, install `python -m pip install -r requirements-dev.txt` and `python -m pip install -e . --no-deps`. Baseline commands do not require TensorFlow or the Intel scikit-learn extension; the full five-model comparison and XGBoost/hybrid standalone trainers require `requirements-model.txt`. Raw data (`data/raw/*`) is excluded from Git, while the canonical interim/processed tables (`hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, `hanoi_train.csv`), saved models, and CV/regional reports are tracked in Git so a fresh clone can serve or retrain without re-fetching raw inputs unless rebuilding from scratch.
 
 The required prepared files are `hanoi_tiles.csv`, `hanoi_towers.csv` and `hanoi_cells.csv`, plus the checked-in boundary/context grid. Run commands from the repository root. Activate `.venv` on Linux/macOS or `.venv\Scripts\Activate.ps1` in PowerShell, or use that environment's Python executable directly.
 
@@ -20,16 +20,18 @@ python -m speedmap.cli.run_pipeline --step features
 python -m speedmap.cli.train_baselines
 ```
 
-The first two steps rebuild generated data from local raw inputs: Ookla mobile tiles, OpenCelliD cells, optional OSM masts, the boundary and context grid. They do not download inputs. `python -m speedmap.cli.run_pipeline --step baselines` is an equivalent baseline-only training entrypoint. Run `python -m speedmap.cli.run_pipeline --step regional` (after installing `requirements-model.txt`) to compare all three models (`knn`, `random_forest`, `xgboost_only`) and save the regional winner. `--step all` runs the full pipeline including the three-model regional comparison.
+The first two steps rebuild generated data from local raw inputs: Ookla mobile tiles, OpenCelliD cells, optional OSM masts, the boundary and context grid. They do not download inputs. `python -m speedmap.cli.run_pipeline --step baselines` is an equivalent training entrypoint. Run `python -m speedmap.cli.run_pipeline --step features --include-physics` followed by `python -m speedmap.cli.run_pipeline --step hybrid` to compare all five models and save the regional winner. `--step all` also builds physics features and runs this comparison.
+
+Feature generation skips physics by default for the regional baselines and prints an informational message. The `theory_mbps` column remains empty to preserve the shared table schema; it is excluded by both models. Baseline training and serving do not require physics calculations. The full comparison requires `python -m pip install -r requirements-model.txt` for XGBoost and rebuilding features with `--include-physics`; training rejects missing or invalid theory values.
 
 The training table is `data/processed/hanoi_tiles.csv`, containing one observation per tile pooled over the latest four available quarters. For each tile, download is `expm1(sum(tests * log1p(speed)) / sum(tests))`. Preserve quadkeys as strings. All tiles, including those with few tests, participate in training and out-of-fold regional pooling.
 
 ## Models and preprocessing
 
-- KNN uses 25 distinct geographic neighbours, distance weighting (`weights="distance"`), and haversine distance. Repeated coordinates are combined using test-count-weighted targets within the training partition.
-- Random Forest uses 300 trees, minimum five samples per leaf, seed 42, and all shared features (`config.FEATURE_COLUMNS`). Training weights are `sqrt(tests)`.
+- KNN uses 25 distinct geographic neighbours, inverse-distance neighbour weights (`weights="distance"`), and haversine distance. Repeated coordinates are combined using test-count-weighted targets within the training partition.
+- Random Forest uses 300 trees, minimum five samples per leaf, seed 42, and all shared features except `theory_mbps`. Training weights are `sqrt(tests)`.
 - Missing optional context values use training-fold medians. Entirely missing columns are retained and filled with zero. The fitted imputer is saved with Random Forest and reused during inference. Required non-context features must be finite.
-- Neither model uses target speeds from neighbouring tiles as input features. Device-count/activity features use the full pooled sampling table; this evaluation assumes those unlabeled counts and static context are available at prediction time. It does not simulate completely unobserved infrastructure or future quarters.
+- Neither model needs physics. Neither uses target speeds from neighbouring tiles as input features. Device-count/activity features use the full pooled sampling table; this evaluation assumes those unlabeled counts and static context are available at prediction time. It does not simulate completely unobserved infrastructure or future quarters.
 
 ## Out-of-fold evaluation
 
@@ -41,11 +43,11 @@ MAE and RMSE use scikit-learn's `mean_absolute_error` and `root_mean_squared_err
 
 Select the lowest regional MAE; ties prefer lower regional RMSE, then the model name in alphabetical order. Fit that model on all pooled tiles using the same settings. There is no hyperparameter search in this comparison.
 
-The full regional comparison also evaluates `xgboost_only`, which trains XGBoost on `config.FEATURE_COLUMNS` directly against linear `download_mbps` with `sample_weight = sqrt(tests)` and clips predictions at zero. Missing context features are handled natively by XGBoost.
+The full comparison also evaluates the hybrid 3GPP/XGBoost model and physics-only and XGBoost-only ablations. Both XGBoost models train directly in linear Mbps with regularised shallow trees (`max_depth=3`, `n_estimators=250`, `learning_rate=0.03`); the hybrid first calibrates `log1p(theory_mbps)` with Ridge regression and learns the linear-Mbps residual from that prior. Theoretical speed uses the configured common tower assumptions, not measured network parameters. Missing context features are handled by XGBoost. Each hybrid fold separately reserves training blocks for conformal calibration and reports tile-level coverage and width on held-out tiles. These intervals do not establish regional coverage and are not returned by the app. The model-selection predictions use all training blocks in each fold, while interval metrics use the separately fitted calibration model.
 
-All candidates are fitted on the pooled training data and saved together in the regional bundle. The web explorer lists those available candidates in its model picker; changing it refreshes the current location and affects only that browser request. Older single-model bundles show only their saved model. Run `python -m speedmap.cli.run_pipeline --step regional` to make all three choices available.
+All candidates are fitted on the pooled training data and saved together in the regional bundle. The web explorer lists those available candidates in its model picker; changing it refreshes the current location and affects only that browser request. Older single-model bundles show only their saved model. Rebuild physics-enabled features and run the hybrid training step to make all five choices available.
 
-The three-model winner is saved as a `regional_model` bundle. Older `regional_baseline` bundles remain supported. The baseline-only command still compares only KNN and Random Forest.
+The all-model winner is saved as a `regional_model` bundle and the app computes physics at inference only if its selected model needs it. Older `regional_baseline` bundles remain supported. The baseline-only command still compares only KNN and Random Forest.
 
 ## Artifacts and provenance
 
@@ -63,7 +65,7 @@ Use a compatible runtime, including the recorded scikit-learn version, to load j
 
 ## Current 12-district comparison: 500 m
 
-Run `20261209-160309` compared all three models on 852 pooled tiles (803 with at least three tests are scored at tile level). Random Forest was selected with regional MAE **28.88 Mbps** and RMSE **37.39 Mbps** (R² 0.207, bias -0.74 Mbps). The 549 qualifying circles represent **64.44%** of tile-centred circles. Models are scored only on download speed in Mbps; quality levels play no part in selection.
+Run `20261209-185654` compared all five models on 852 pooled tiles (803 with at least three tests are scored at tile level). Random Forest was selected with regional MAE **28.88 Mbps** and RMSE **37.39 Mbps** (R² 0.207, bias -0.74 Mbps). The 549 qualifying circles represent **64.44%** of tile-centred circles. Models are scored only on download speed in Mbps; quality levels play no part in selection.
 
 Each model has two sets of numbers. **Out-of-fold (CV)** predictions come from models that never saw the tile's spatial block, so they are the honest estimate and the only ones used for selection. **In-sample (fit)** numbers score the final all-data model on the same tiles it was trained on (`final_fit_summary.json`). They are optimistic by construction, and a large gap between the two shows overfitting. Bias is the mean signed error (negative means under-prediction).
 
@@ -73,7 +75,9 @@ Regional (500 m circles, 549 evaluated):
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `random_forest` | 28.88 | 37.39 | 0.207 | -0.74 | 15.78 | 21.89 | 0.728 |
 | `xgboost_only` | 29.38 | 38.14 | 0.175 | -1.77 | 20.57 | 26.53 | 0.601 |
+| `hybrid` | 29.62 | 38.25 | 0.170 | -1.19 | 20.76 | 26.72 | 0.595 |
 | `knn` | 30.80 | 40.30 | 0.079 | -8.26 | 0.00 | 0.00 | 1.000 |
+| `physics_only` | 121.41 | 155.67 | -12.750 | -38.15 | 121.41 | 155.67 | -12.750 |
 
 Tile level (tiles with at least three tests; MAE, RMSE, median absolute error and bias in Mbps):
 
@@ -81,27 +85,33 @@ Tile level (tiles with at least three tests; MAE, RMSE, median absolute error an
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `random_forest` | 33.11 | 44.50 | 0.286 | 25.64 | 0.62 | 21.44 | 32.25 | 0.625 |
 | `xgboost_only` | 33.49 | 45.26 | 0.262 | 26.07 | 0.17 | 24.77 | 33.62 | 0.593 |
+| `hybrid` | 33.79 | 45.46 | 0.255 | 27.33 | 0.61 | 24.93 | 33.79 | 0.588 |
 | `knn` | 35.69 | 47.51 | 0.186 | 27.83 | -0.83 | 0.00 | 0.00 | 1.000 |
+| `physics_only` | 113.70 | 148.44 | -6.941 | 95.58 | -39.48 | 113.70 | 148.44 | -6.941 |
 
 These are spatial out-of-fold model-selection estimates, not independent holdout results.
 
 ## Standalone tile-quarter model CV
 
-Each of the three models also has a standalone tile-quarter CV and training script (with corresponding `speedmap-train-*` console scripts in `pyproject.toml`):
+Each of the five models also has a standalone tile-quarter CV and training script (with corresponding `speedmap-train-*` console scripts in `pyproject.toml`):
 
 ```sh
 python -m speedmap.cli.train_knn
 python -m speedmap.cli.train_random_forest
 python -m speedmap.cli.train_xgboost_only
+python -m speedmap.cli.train_hybrid
+python -m speedmap.cli.train_physics_only
 ```
 
 Each script reads `data/processed/hanoi_train.csv` (6,232 tile-quarter rows inside the 12-district study area), runs five spatial `GroupKFold` splits grouped by `block_id` scoring test rows with `tests >= 3`, writes `artifacts/reports/cv_<model>.csv` (`fold,model,train_rows,test_rows_scored,mae,rmse,r2,median_ae,bias`), writes the in-sample report `artifacts/reports/final_fit_<model>.json`, and saves the all-row fit under `artifacts/models/<model>/<run>/` with a `LATEST` pointer. These evaluate tile-quarter data rather than 500 m pooled regions and do not create or update the Web UI's `regional` bundle.
 
 | Model | Run ID | CV MAE (Mbps) | CV RMSE (Mbps) | CV R² | CV median AE (Mbps) | CV bias (Mbps) | Fit MAE | Fit RMSE | Fit R² | Reports |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `knn` | `20261209-160315` | 51.91 | 69.57 | 0.065 | 42.13 | -5.80 | 42.72 | 59.24 | 0.329 | `artifacts/reports/cv_knn.csv`, `final_fit_knn.json` |
-| `random_forest` | `20261209-160326` | 51.24 | 68.79 | 0.086 | 41.92 | -1.43 | 42.73 | 59.02 | 0.334 | `artifacts/reports/cv_random_forest.csv`, `final_fit_random_forest.json` |
-| `xgboost_only` | `20261209-160333` | 50.95 | 68.61 | 0.091 | 42.01 | -2.32 | 47.16 | 64.05 | 0.216 | `artifacts/reports/cv_xgboost_only.csv`, `final_fit_xgboost_only.json` |
+| `knn` | `20261209-185702` | 51.91 | 69.57 | 0.065 | 42.13 | -5.80 | 42.72 | 59.24 | 0.329 | `artifacts/reports/cv_knn.csv`, `final_fit_knn.json` |
+| `random_forest` | `20261209-185715` | 51.24 | 68.79 | 0.086 | 41.92 | -1.43 | 42.73 | 59.02 | 0.334 | `artifacts/reports/cv_random_forest.csv`, `final_fit_random_forest.json` |
+| `xgboost_only` | `20261209-185721` | 50.95 | 68.61 | 0.091 | 42.01 | -2.32 | 47.16 | 64.05 | 0.216 | `artifacts/reports/cv_xgboost_only.csv`, `final_fit_xgboost_only.json` |
+| `hybrid` | `20261209-185724` | 51.02 | 68.69 | 0.089 | 41.62 | -2.47 | 47.23 | 64.06 | 0.216 | `artifacts/reports/cv_hybrid.csv`, `final_fit_hybrid.json` |
+| `physics_only` | `20261209-185726` | 122.34 | 161.76 | -4.083 | 97.89 | -43.10 | 122.33 | 162.14 | -4.023 | `artifacts/reports/cv_physics_only.csv`, `final_fit_physics_only.json` |
 
 CV columns are means over the five spatial folds; Fit columns score the all-row model on its own 5,442 scored tile-quarter rows (in-sample, optimistic). Both use download speed in Mbps only.
 
@@ -147,7 +157,7 @@ Regression checks, with the Python environment active:
 python -m pytest tests/test_regional_training.py tests/test_knn.py tests/test_random_forest.py tests/test_area.py tests/test_features.py tests/test_predictor.py -q
 ```
 
-The separate `speedmap.cli.group_task_model` TensorFlow/Group Task 2 exercise consumes tile-quarter rows and writes `metrics.txt` and `model_results.png`; it does not create the regional app bundle or the spatial OOF comparison described here. Its `python -m speedmap.cli.group_task_model --check-data` validates inputs without TensorFlow. `python -m speedmap.cli.group_task_model --data-file data/ci/hanoi_train.csv --check-data` also checks the committed CI snapshot manifest. Refresh that snapshot with `python -m speedmap.cli.sync_ci_data` when intentionally updating the canonical data. The three standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`) likewise do not select or save the app's `regional` bundle.
+The separate `speedmap.cli.group_task_model` TensorFlow/Group Task 2 exercise consumes tile-quarter rows and writes `metrics.txt` and `model_results.png`; it does not create the regional app bundle or the spatial OOF comparison described here. Its `python -m speedmap.cli.group_task_model --check-data` validates inputs without TensorFlow. `python -m speedmap.cli.group_task_model --data-file data/ci/hanoi_train.csv --check-data` also checks the committed CI snapshot manifest. Refresh that snapshot with `python -m speedmap.cli.sync_ci_data` when intentionally updating the canonical data. The five standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`, `train_hybrid`, `train_physics_only`) likewise do not select or save the app's `regional` bundle.
 
 If you need to reproduce the separate TensorFlow exercise, use a compatible Python 3.11 environment, install its TensorFlow dependency, then run:
 

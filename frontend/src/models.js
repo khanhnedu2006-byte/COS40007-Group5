@@ -1,5 +1,7 @@
 export const MODEL_LABELS = {
   knn: "Nearest neighbours (KNN)",
   random_forest: "Random forest",
-  xgboost_only: "XGBoost",
+  hybrid: "Physics + XGBoost",
+  physics_only: "Physics only",
+  xgboost_only: "XGBoost only",
 };

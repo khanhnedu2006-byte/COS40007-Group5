@@ -9,8 +9,6 @@ Writes monitoring/reports/drift_report.json and artifacts/mlops/metrics/monitori
 Run: python -m speedmap.mlops.monitor
 """
 
-import sys
-
 import joblib
 import numpy as np
 import pandas as pd
@@ -71,31 +69,11 @@ def drift_table(reference: pd.DataFrame, new: pd.DataFrame, columns: list[str], 
     return pd.DataFrame(rows)
 
 
-def _load_production_model(path):
-    """Load the production model, supporting pickles saved before xgboost_model rename."""
-    try:
-        return joblib.load(path)
-    except ModuleNotFoundError as exc:
-        if exc.name != "speedmap.models.hybrid":
-            raise
-        from speedmap.models import xgboost_model
-
-        previous = sys.modules.get("speedmap.models.hybrid")
-        sys.modules["speedmap.models.hybrid"] = xgboost_model
-        try:
-            return joblib.load(path)
-        finally:
-            if previous is None:
-                sys.modules.pop("speedmap.models.hybrid", None)
-            else:
-                sys.modules["speedmap.models.hybrid"] = previous
-
-
 def live_performance(new: pd.DataFrame) -> dict | None:
     if not PRODUCTION_MODEL.exists() or not PRODUCTION_CARD.exists():
         return None
     card = read_json(PRODUCTION_CARD)
-    model = _load_production_model(PRODUCTION_MODEL)
+    model = joblib.load(PRODUCTION_MODEL)
     scored = new[new["tests"] >= config.MIN_TESTS_FOR_EVAL]
     actual = scored[config.TARGET_COLUMN].to_numpy(dtype=float)
     predicted = model.predict(scored)

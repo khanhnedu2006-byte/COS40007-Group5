@@ -5,7 +5,7 @@ from speedmap.models.baselines import (
     RandomForestBaseline as _RandomForestBaseline,
 )
 from speedmap.models.conformal import ConformalInterval as ConformalInterval
-from speedmap.models.xgboost_model import XGBoostOnly
+from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
 
 
 class RandomForestBaseline(_RandomForestBaseline):
@@ -15,5 +15,7 @@ class RandomForestBaseline(_RandomForestBaseline):
 MODEL_REGISTRY = {
     "knn": KNNBaseline,
     "random_forest": RandomForestBaseline,
+    "hybrid": HybridModel,
+    "physics_only": PhysicsOnly,
     "xgboost_only": XGBoostOnly,
 }

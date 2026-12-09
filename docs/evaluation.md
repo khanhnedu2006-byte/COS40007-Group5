@@ -6,8 +6,8 @@ This repository evaluates mobile download-speed models across four distinct work
 
 | Workflow | Entrypoints | Input data | Split strategy | Scoring unit | Key outputs |
 | --- | --- | --- | --- | --- | --- |
-| **Regional pooled-tile evaluation** *(primary app workflow)* | `speedmap.cli.train_baselines`, `speedmap.cli.run_pipeline --step baselines\|regional` | `data/processed/hanoi_tiles.csv` (1 row per quadkey pooled over latest 4 quarters) | 5-fold `GroupKFold` on 2 km `block_id` | Tile (`tests >= 3`) + 500 m circle (`total tests >= 30`) | `artifacts/reports/regional/<run>/` (`summary.csv`, `fold_metrics.csv`, `out_of_fold.csv`, `final_fit_summary.json`, `manifest.json`) |
-| **Standalone tile-quarter CV** | `speedmap.cli.train_{knn,random_forest,xgboost_only}` | `data/processed/hanoi_train.csv` (tile-quarter rows) | 5-fold `GroupKFold` on 2 km `block_id` | Tile-quarter (`tests >= 3`) | `artifacts/reports/cv_<model>.csv`, `artifacts/reports/final_fit_<model>.json` |
+| **Regional pooled-tile evaluation** *(primary app workflow)* | `speedmap.cli.train_baselines`, `speedmap.cli.run_pipeline --step baselines\|hybrid` | `data/processed/hanoi_tiles.csv` (1 row per quadkey pooled over latest 4 quarters) | 5-fold `GroupKFold` on 2 km `block_id` | Tile (`tests >= 3`) + 500 m circle (`total tests >= 30`) | `artifacts/reports/regional/<run>/` (`summary.csv`, `fold_metrics.csv`, `out_of_fold.csv`, `final_fit_summary.json`, `manifest.json`) |
+| **Standalone tile-quarter CV** | `speedmap.cli.train_{knn,random_forest,xgboost_only,hybrid,physics_only}` | `data/processed/hanoi_train.csv` (tile-quarter rows) | 5-fold `GroupKFold` on 2 km `block_id` | Tile-quarter (`tests >= 3`) | `artifacts/reports/cv_<model>.csv`, `artifacts/reports/final_fit_<model>.json` |
 | **MLOps monitoring & promotion gate** *(Group Task 3)* | `speedmap.mlops.{monitor,train,evaluate,promote}` via `dvc.yaml` | Quarterly batches in `data/mlops/batches/` | 5-fold `GroupKFold` on `block_id` + with/without new-quarter ablation | Tile-quarter (`tests >= 3`) | `artifacts/mlops/metrics/` (`monitoring_metrics.json`, `training_history.json`, `evaluation_metrics.json`), `monitoring/reports/` |
 | **TensorFlow holdout** *(Group Task 2)* | `speedmap.cli.group_task_model` | `data/processed/hanoi_train.csv` or `data/ci/hanoi_train.csv` | Single 80/20 random holdout of 2 km `block_id`s (seed `42`) | Tile-quarter (`tests >= 3`) | `metrics.txt`, `model_results.png` |
 
@@ -34,10 +34,10 @@ Tile-level scoring filters out sparse observations using `tests >= config.MIN_TE
 
 Orchestrated by `_train()` in `src/speedmap/training.py` (via `train_baselines()` or `train_regional()`), calling `evaluate_baselines()` and `summarise_predictions()` in `src/speedmap/evaluation/cv.py`.
 
-1. **Input validation:** Requires `data/processed/hanoi_tiles.csv` with unique `quadkey`s, valid schema (`validate_training_table()`), and all rows inside the 12-district boundary (`require_study_area()`).
+1. **Input validation:** Requires `data/processed/hanoi_tiles.csv` with unique `quadkey`s, valid schema (`validate_training_table()`), all rows inside the 12-district boundary (`require_study_area()`), and finite non-negative `theory_mbps` when `include_physics=True`.
 2. **Per-fold fitting and OOF prediction:**
    - Each fold trains on 4 blocks-groups and predicts all held-out tiles in the 5th fold.
-   - Training weights are `tests` for `knn` and `config.WEIGHT_COLUMN` (`sample_weight`, equal to `sqrt(tests)`) for `random_forest` and `xgboost_only`.
+   - Training weights are `tests` for `knn` and `config.WEIGHT_COLUMN` (`sample_weight`, equal to `sqrt(tests)`) for `random_forest`, `hybrid`, `physics_only`, and `xgboost_only`.
    - Held-out predictions must be 1D, finite, and non-negative, and are written back to their original `row_position` so every tile receives exactly one out-of-fold (OOF) prediction.
    - Per-fold tile metrics are computed on held-out rows with `tests >= 3`.
 3. **500 m area-level scoring (`area_level_scores()` in `src/speedmap/evaluation/area.py`):**
@@ -46,21 +46,23 @@ Orchestrated by `_train()` in `src/speedmap/training.py` (via `train_baselines()
    - Pools measured targets and OOF predictions separately using the test-weighted log mean: `expm1(sum(tests * log1p(speed)) / sum(tests))`.
    - Computes `area_mae_mbps`, `area_rmse_mbps`, `area_r2_mbps`, and `area_bias_mbps` with equal weight per qualifying circle, plus `area_n_areas` and `area_share_of_clicks_evaluated`.
 4. **Model selection (`summarise_predictions()`):** Candidates are sorted ascending by `["area_mae_mbps", "area_rmse_mbps", "model"]` — lowest regional MAE wins, with ties broken by lowest regional RMSE and then alphabetical model name.
-5. **Out-of-fold vs. in-sample reporting:** After CV, all candidates are fitted on 100% of `hanoi_tiles.csv` and scored on those same tiles (`evaluation = "in_sample"`) into `final_fit_summary.json` to expose overfitting. In-sample scores play no role in selection.
-6. **Saved evidence (`artifacts/reports/regional/<run>/` with `LATEST` pointer):**
+5. **Conformal intervals for `hybrid`:** Inside each fold, `split_calibration()` in `cv.py` holds out `config.CALIBRATION_SHARE = 0.2` of the training `block_id`s (`seed=fold`), fits a separate `HybridModel` on the remaining training blocks, calibrates `ConformalInterval(level=0.80)` (`src/speedmap/models/conformal.py`) using absolute residuals `|y_true - y_pred|` at rank `ceil((n + 1) * level)`, and logs tile-level `coverage` and `interval_width` on the fold's held-out rows in `fold_metrics.csv`. These intervals are separate from model-selection predictions and are not served by the web API.
+6. **Out-of-fold vs. in-sample reporting:** After CV, all candidates are fitted on 100% of `hanoi_tiles.csv` and scored on those same tiles (`evaluation = "in_sample"`) into `final_fit_summary.json` to expose overfitting. In-sample scores play no role in selection.
+7. **Saved evidence (`artifacts/reports/regional/<run>/` with `LATEST` pointer):**
    - `summary.csv`: pooled OOF tile and 500 m regional metrics ordered by selection rank.
-   - `fold_metrics.csv`: per-fold tile metrics and row counts.
+   - `fold_metrics.csv`: per-fold tile metrics, row counts, and `hybrid` conformal interval metrics.
    - `out_of_fold.csv`: row-aligned OOF predictions (`fold`, `row_position`, `quadkey`, coordinates, `block_id`, `tests`, target, and each candidate's prediction).
    - `final_fit_summary.json`: all-data in-sample metrics.
    - `manifest.json`: selected winner, model settings, SHA-256 input fingerprints, and `sklearn_version`.
 
 ## Standalone tile-quarter cross-validation
 
-The scripts `src/speedmap/cli/train_knn.py`, `train_random_forest.py`, and `train_xgboost_only.py` evaluate each model independently on `data/processed/hanoi_train.csv` (tile-quarter rows):
+The scripts `src/speedmap/cli/train_knn.py`, `train_random_forest.py`, `train_xgboost_only.py`, `train_hybrid.py`, and `train_physics_only.py` evaluate each model independently on `data/processed/hanoi_train.csv` (tile-quarter rows):
 
 - Uses 5-fold `GroupKFold` on `block_id` and scores test rows with `tests >= config.MIN_TESTS_FOR_EVAL` (`3`).
 - Writes per-fold metrics to `artifacts/reports/cv_<model>.csv` and the all-row in-sample check (`final_fit_row()`) to `artifacts/reports/final_fit_<model>.json`.
 - Saves the all-row fit under `artifacts/models/<model>/<run>/` with the mean fold metrics stored in model metadata.
+- Note: in `train_knn.py`, `evaluate_knn()` defaults to `n_neighbors=5`, whereas the saved `final_model = KNNBaseline()` uses `n_neighbors=10`.
 - These scripts do not compute 500 m regional metrics and do not create or update the Web UI's `regional` bundle.
 
 ## MLOps monitoring & promotion gate (Group Task 3)

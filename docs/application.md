@@ -50,9 +50,9 @@ Train using the [regional training workflow](training.md), then supply these mat
 - `artifacts/models/regional/<run>/model.joblib`, `metadata.json`, and `LATEST` unless a run is pinned.
 - The processed `hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, and `hanoi_train.csv` used for that run (the canonical regional bundle and these four matching CSVs are tracked in Git).
 - The checked-in Hanoi boundary and context grid. Keep the training inputs together; their SHA-256 fingerprints are recorded in model metadata and the report manifest, and canonical input fingerprints are checked when loading the model.
-- A compatible Python/scikit-learn runtime; use the scikit-learn version recorded in metadata. Baseline serving uses `requirements-app.txt`; `requirements-model.txt` adds XGBoost for full three-model regional training and serving.
+- A compatible Python/scikit-learn runtime; use the scikit-learn version recorded in metadata. Baseline serving uses `requirements-app.txt`; the model requirements file also retains the separate hybrid project's XGBoost dependency.
 
-The [API contract](api_contract.md) describes the regional bundle. The adapter loads it once, uses the shared feature builder and pooled tiles as the sampling/activity source, and smoke-tests a regional prediction at the city centre. Missing artifacts, incompatible feature columns or invalid outputs keep the service unavailable. Restart after changing artifacts or environment settings.
+The [API contract](api_contract.md) describes the regional bundle. The adapter loads it once, uses the shared feature builder and pooled tiles as the sampling/activity source, and smoke-tests a regional prediction at the city centre. Missing artifacts, incompatible feature columns or invalid outputs keep the service unavailable. The baselines exclude physics. Restart after changing artifacts or environment settings.
 
 In PowerShell, before starting the backend:
 
@@ -95,7 +95,7 @@ npm run test:e2e
 
 Browser tests start local servers automatically unless they are already running. Use demo mode when reusing a running backend. Tests cover desktop and mobile, neighbourhood predictions, coordinate validation, direct map clicks, layers, the project dialog, reconnection, and changing selections while an earlier request is pending. Tests block third-party fonts and map requests so external outages cannot fail the application checks.
 
-The saved-model adapter is tested using serialized test estimators and real shared spatial features. These tests establish the interface, not the eventual model's prediction accuracy. The full repository test suite also covers the XGBoost model; application CI runs the focused checks listed in its workflow.
+The saved-model adapter is tested using serialized test estimators and real shared spatial features. These tests establish the interface, not the eventual model's prediction accuracy. The full repository test suite also covers physics and hybrid models; application CI runs the focused checks listed in its workflow.
 
 ## Docker and CI
 

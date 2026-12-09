@@ -86,6 +86,8 @@ class DataPredictor:
             "upload_mbps": upload,
             "latency_ms": latency,
             "quality_level": config.quality_level(download),
+            "theory_mbps": None,
+            "local_effect_mbps": None,
             "nearest_towers": self.index.nearest(
                 lat, lon, config.NEAREST_TOWERS_IN_POPUP
             ).to_dict(orient="records"),

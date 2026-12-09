@@ -78,10 +78,10 @@ The feature step writes:
 
 - `data/interim/ookla_clean.csv`: cleaned observations inside Hanoi.
 - `data/processed/hanoi_tiles.csv`: one observation per tile, pooled over the latest four quarters available in the raw file; input to regional baseline training and recorded-data mode.
-- `data/processed/hanoi_train.csv`: one observation per tile-quarter; used by the three standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`) and the separate TensorFlow exercise.
+- `data/processed/hanoi_train.csv`: one observation per tile-quarter; used by the five standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`, `train_hybrid`, `train_physics_only`) and the separate TensorFlow exercise.
 - `data/ci/hanoi_train.csv` and its manifest: refreshed automatically from the canonical tile-quarter table. These are tracked; review their diff when preparing a data update.
 
-For the three-model regional comparison, install `requirements-model.txt` and run `--step regional` (or `--step all`, which also requires context inputs for the context step).
+Physics is skipped by default. The unused `theory_mbps` column remains empty and does not prevent baseline training. For the five-model comparison, install `requirements-model.txt`, rebuild features with `--step features --include-physics`, then run `--step hybrid`. `--step all` also builds the physics feature and runs that comparison; it additionally requires context inputs for the context step.
 
 The 18 November 12-district rebuild produced 1,882 towers, 2,779 cells, 852 pooled tiles, and 6,232 tile-quarter records. These are reference counts, not required values for a newer download. Preserve quadkeys as strings when loading CSVs.
 

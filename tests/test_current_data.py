@@ -51,6 +51,7 @@ def current_data(tmp_path, monkeypatch):
         dist_nearest_tower_m=0,
         towers_500m=2,
         towers_1km=3,
+        theory_mbps=np.nan,
         sample_weight=2,
         block_id=1,
     )
@@ -85,7 +86,8 @@ def test_actual_start_uses_recorded_measurements_and_current_towers(
         assert (
             result["source"] == "data" and result["interval_kind"] == "neighbour_spread"
         )
-        assert result["confidence_level"] is None
+        assert result["confidence_level"] is None and result["theory_mbps"] is None
+        assert result["local_effect_mbps"] is None
         assert result["nearest_towers"][0]["tower_id"] == "NEW-A"
         assert result["nearest_towers"][0]["distance_m"] == 0
         assert result["data_support"]["tests"] == 29

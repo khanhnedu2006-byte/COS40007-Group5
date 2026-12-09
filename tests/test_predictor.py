@@ -46,9 +46,17 @@ def saved_model(request, tmp_path, monkeypatch):
     monkeypatch.setattr("speedmap.inference.predictor.load_cells", lambda: cells)
     monkeypatch.setattr("speedmap.inference.predictor.load_tiles", lambda: tiles)
 
+    # Physics remains unfinished; neither baseline requires it.
+    def unexpected_physics(*args):
+        raise AssertionError("Regional baseline serving must not call physics")
+
+    monkeypatch.setattr(
+        "speedmap.features.tower_features.theoretical_speed_mbps", unexpected_physics
+    )
     rows = pd.DataFrame({c: [1.0, 2.0, 3.0] for c in config.FEATURE_COLUMNS})
     rows["latitude"] = [21.02, 21.03, 21.04]
     rows["longitude"] = [105.85, 105.86, 105.87]
+    rows["theory_mbps"] = np.nan
     rows[config.CONTEXT_FEATURES] = np.nan
     model = KNNBaseline(2) if request.param == "knn" else RandomForestBaseline(5, 1)
     model.fit(rows, np.full(3, 133.0))
@@ -61,7 +69,7 @@ def saved_model(request, tmp_path, monkeypatch):
     return artifacts.save_model(bundle, "regional", feature_columns=model.columns)
 
 
-def test_baseline_serves_regional_response(saved_model):
+def test_baseline_serves_regional_response_without_physics(saved_model):
     predictor = Predictor(run_id=saved_model.name)
     result = PredictionResponse.model_validate(predictor.predict(21.0285, 105.8542))
     assert result.source == "model"
@@ -144,53 +152,66 @@ def test_pinned_older_run_keeps_its_evaluated_radius(saved_model):
     assert Predictor().predict(21.0285, 105.8542)["area_radius_m"] == 1500
 
 
-def test_xgboost_regional_winner_loads_and_serves(saved_model):
+@pytest.mark.parametrize("model_type", ["hybrid", "physics_only", "xgboost_only"])
+def test_new_regional_winners_load_and_serve(saved_model, model_type, monkeypatch):
     import joblib
 
-    from speedmap.models.xgboost_model import XGBoostOnly
+    from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
+    from speedmap.physics.link_budget import theoretical_speed_mbps
 
+    monkeypatch.setattr(
+        "speedmap.features.tower_features.theoretical_speed_mbps",
+        theoretical_speed_mbps,
+    )
     rows = pd.DataFrame({c: [1.0, 2.0, 3.0] for c in config.FEATURE_COLUMNS})
     rows["latitude"] = [21.02, 21.03, 21.04]
     rows["longitude"] = [105.85, 105.86, 105.87]
-    model = XGBoostOnly(n_estimators=2, n_jobs=1)
+    rows["theory_mbps"] = [100.0, 120.0, 140.0]
+    cls = {
+        "hybrid": HybridModel,
+        "physics_only": PhysicsOnly,
+        "xgboost_only": XGBoostOnly,
+    }[model_type]
+    model = cls() if model_type == "physics_only" else cls(n_estimators=2, n_jobs=1)
     model.fit(rows, np.array([80.0, 100.0, 120.0]))
     path = saved_model / "model.joblib"
     bundle = joblib.load(path)
-    bundle.update(kind="regional_model", model=model, model_name="xgboost_only")
+    bundle.update(kind="regional_model", model=model, model_name=model_type)
     joblib.dump(bundle, path)
     metadata_path = saved_model / "metadata.json"
     metadata = json.loads(metadata_path.read_text())
     metadata["feature_columns"] = model.columns
     metadata_path.write_text(json.dumps(metadata))
     result = Predictor(run_id=saved_model.name).predict(21.0285, 105.8542)
-    assert result["model_name"] == "xgboost_only"
+    assert result["model_name"] == model_type
     assert np.isfinite(result["area_download_mbps"])
     assert result["area_download_mbps"] >= 0
 
 
-def test_multiple_models_can_be_selected_without_changing_default(saved_model):
+def test_multiple_models_can_be_selected_without_changing_default(
+    saved_model, monkeypatch
+):
     import joblib
 
-    from speedmap.models.xgboost_model import XGBoostOnly
+    from speedmap.models.hybrid import PhysicsOnly
+    from speedmap.physics.link_budget import theoretical_speed_mbps
 
-    rows = pd.DataFrame({c: [1.0, 2.0, 3.0] for c in config.FEATURE_COLUMNS})
-    rows["latitude"] = [21.02, 21.03, 21.04]
-    rows["longitude"] = [105.85, 105.86, 105.87]
-    xgb = XGBoostOnly(n_estimators=2, n_jobs=1).fit(
-        rows, np.array([80.0, 100.0, 120.0])
+    monkeypatch.setattr(
+        "speedmap.features.tower_features.theoretical_speed_mbps",
+        theoretical_speed_mbps,
     )
     path = saved_model / "model.joblib"
     bundle = joblib.load(path)
     default = bundle["model_name"]
-    bundle["models"] = {default: bundle["model"], "xgboost_only": xgb}
+    bundle["models"] = {default: bundle["model"], "physics_only": PhysicsOnly()}
     joblib.dump(bundle, path)
     predictor = Predictor(run_id=saved_model.name)
     assert predictor.available_models() == {
         "default": default,
-        "models": [default, "xgboost_only"],
+        "models": [default, "physics_only"],
     }
     assert (
-        predictor.predict(21.0285, 105.8542, "xgboost_only")["model_name"]
-        == "xgboost_only"
+        predictor.predict(21.0285, 105.8542, "physics_only")["model_name"]
+        == "physics_only"
     )
     assert predictor.predict(21.0285, 105.8542)["model_name"] == default

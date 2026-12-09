@@ -2,7 +2,7 @@
 
     PointFeaturizer(towers, cells, tiles).features(lat, lon) -> DataFrame with config.FEATURE_COLUMNS
 
-- tower features: distance and number of towers (tower_features.py)
+- tower features: distance and number of towers, 3GPP theoretical speed (tower_features.py)
 - infrastructure: number of cells within 1 / 2 km, number of operators within 1 km, distance to the centre
 - context: population, built-up / trees / cropland / water share, elevation, slope, major roads, POIs
   (data/reference/hanoi_context_grid.npz; NaN until the grid is built)
@@ -42,7 +42,10 @@ class PointFeaturizer:
         cells: pd.DataFrame,
         tiles: pd.DataFrame,
         context=None,
+        *,
+        include_physics: bool = True,
     ):
+        self.include_physics = include_physics
         self.tower_index = TowerIndex(towers)
         self.cells = cells.reset_index(drop=True)
         self.cell_tree = BallTree(
@@ -98,7 +101,9 @@ class PointFeaturizer:
         lon = np.atleast_1d(np.asarray(lon, dtype=float))
         feats = pd.concat(
             [
-                tower_features(lat, lon, self.tower_index),
+                tower_features(
+                    lat, lon, self.tower_index, include_physics=self.include_physics
+                ),
                 self._infra(lat, lon),
                 self._activity(lat, lon),
                 context_features(lat, lon, self.context),

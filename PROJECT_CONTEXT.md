@@ -110,23 +110,51 @@ Use [Fetch and prepare data](docs/fetching_data.md), [Training](docs/training.md
 | building density, road density, land use (optional) | OSM |
 | `devices` | Ookla |
 | `quarter` | Ookla |
+| theoretical speed from the 3GPP model | computed (Section 6.2) |
 
 Distances use the haversine formula (for example scikit-learn `BallTree` with `metric="haversine"`). **The exact same feature code must be used for training and for map clicks.**
 
 ## 6. Models
 
-### 6.1 Three ML models
+### 6.1 Two baseline models (for comparison)
 
-| Model | What it does | Notes |
+| Model | What it does | Why it is a baseline |
 |---|---|---|
-| **K-Nearest Neighbours (`knn`)** | Distance-weighted average of the 25 nearest measured tiles; location only | Simple spatial baseline: nearby places have similar speed |
-| **Random Forest (`random_forest`)** | Bagged decision-tree ensemble on all shared features (`config.FEATURE_COLUMNS`) | Captures non-linear interactions with median imputation for optional context |
-| **XGBoost (`xgboost_only`)** | Gradient-boosted decision trees on all shared features (`config.FEATURE_COLUMNS`) | Handles missing context natively and trains on `download_mbps` with `sqrt(tests)` weights |
+| **Baseline 1: K-Nearest Neighbours** | Average speed of the nearest measured tiles; location only | The simplest spatial rule: nearby places have similar speed |
+| **Baseline 2: Random Forest** | Standard ML with the **same features** as the main model | Shows what ordinary ML achieves without physics, so any gain of the main model comes from adding physics |
 
-### 6.2 Evaluation
+### 6.2 Main model: hybrid 3GPP physics model + XGBoost
+
+**Idea:** a physics formula estimates the speed a tile *should* get; XGBoost learns how much reality differs.
+
+```
+Step 1  3GPP model:  distances to towers → path loss → SINR → theoretical speed (Shannon)
+Step 2  XGBoost:     learns  correction = real Ookla speed − theoretical speed
+Result  predicted speed = theoretical speed + XGBoost correction
+Step 3  Conformal prediction (MAPIE) → 80% confidence range
+```
+
+**Step 1 details**
+- Path loss, 3GPP TR 38.901 Urban Macro, non-line-of-sight:
+  `PL(dB) = 13.54 + 39.08·log10(d) + 20·log10(f_GHz) − 0.6·(h_UT − 1.5)`, with d in metres and h_UT ≈ 1.5 m.
+- Received power = transmit power − path loss. Serving tower = nearest tower; all other nearby towers count as interference, plus thermal noise (−174 dBm/Hz + 10·log10(bandwidth) + noise figure ≈ 7 dB).
+- Theoretical speed = bandwidth × log2(1 + SINR).
+- Assumed settings (not public, so typical values are used; XGBoost corrects the error):
+  - One setting for every tower (4G and 5G merged): 3.5 GHz, 100 MHz, about 46 dBm transmit power (`config.TOWER_PHYSICS`).
+
+**Worked example:** nearest tower 400 m, another tower 800 m → path loss ≈ 126 dB, signal ≈ −80 dBm, interference + noise ≈ −86 dBm, SINR ≈ 6 dB → theoretical ≈ 223 Mbps. If Ookla measures 130 Mbps, the correction XGBoost must learn is −93 Mbps.
+
+**Step 2 details**
+- Inputs: the features in Section 5, including the theoretical speed.
+- Target: the correction. Also try a ratio target, `log(real) − log(theoretical)`, which is often more stable.
+- Sample weight: `tests`.
+
+**Why the hybrid should beat the baselines:** physics gives a reasonable value everywhere, including areas with little data and around newly added towers; XGBoost learns real-world effects (buildings, crowding, actual equipment) that the formula cannot see. Each prediction can be explained, e.g. "theoretical 223 Mbps; this dense area is about 90 Mbps lower".
+
+### 6.3 Evaluation
 
 - **Spatial block cross-validation:** 5 folds, 2 km blocks, so neighbouring tiles never sit in both train and test.
-- Report MAE, RMSE (Mbps) for all three models at both tile and 500 m regional level.
+- Report MAE, RMSE (Mbps) for all three models; also try the 3GPP model alone and XGBoost alone as an ablation.
 
 ## 7. Quality Levels (download)
 
@@ -157,11 +185,11 @@ React + Leaflet (OpenStreetMap tiles)
 FastAPI  GET /predict?lat=&lon=
    ├─ reject points outside the Hanoi box
    ├─ compute tower features (precomputed tower table + BallTree)
-   ├─ look up context and activity features
-   ├─ predict across 500 m area with selected regional model (KNN, Random Forest, or XGBoost)
+   ├─ look up OSM features of the tile (precomputed)
+   ├─ 3GPP theoretical speed → XGBoost correction → conformal range
    └─ return JSON
    ▼
-Popup: "Estimate 133 Mbps · Good · nearest tower 400 m"
+Popup: "Estimate 133 Mbps (95–170) · Good · Theoretical 223, local effect −90 · nearest tower 400 m"
 ```
 
 - Map shows **towers (4G/5G merged) as nodes** (real-world data from OpenCelliD), one colour, clustered when zoomed out.
@@ -172,8 +200,9 @@ Popup: "Estimate 133 Mbps · Good · nearest tower 400 m"
 
 1. Results describe mobile internet speed in general (4G and 5G together), as agreed with the supervisor.
 2. OpenCelliD tower positions are estimates and may be off by a few hundred metres.
-3. Predictions show the typical speed of an area in a recent quarter, not a live measurement; the data has no time of day, so traffic congestion cannot be learned.
-4. Only valid inside Hanoi; suburban tiles have fewer tests, so estimates are less certain.
+3. The 3GPP model uses typical settings (tower height, power, frequency are not public); XGBoost corrects the error.
+4. Predictions show the typical speed of an area in a recent quarter, not a live measurement; the data has no time of day, so traffic congestion cannot be learned.
+5. Only valid inside Hanoi; suburban tiles have fewer tests, so their ranges are wider.
 
 ## 11. Repository and Files
 
@@ -184,7 +213,8 @@ src/speedmap/       Python application and shared package
   data/             Dataset, boundary, context and tower processing
   features/         Shared training and inference features
   inference/        Recorded-data and saved-model prediction adapters
-  models/           Baselines, XGBoost model and registry
+  models/           Baselines, hybrid models and registry
+  physics/          Propagation and link budget
   evaluation/       Spatial validation, metrics and plots
 src/ml/             Historical Irish-data builder and model import compatibility
 backend/            Backend Dockerfile
@@ -222,7 +252,7 @@ By default, `data/` and `artifacts/` resolve from the repository root. `SPEEDMAP
 | Person | Owns |
 |---|---|
 | 1. Data | OpenCelliD download and cleaning, OSM features, feature module, newer Ookla quarters, data section of the report |
-| 2. Models | Baselines, XGBoost model, spatial cross-validation, evaluation section |
+| 2. Models | 3GPP physics module, baselines, hybrid model, conformal range, spatial cross-validation, evaluation section |
 | 3. Application | FastAPI `/predict`, React + Leaflet map with tower nodes and popup, demo, system design section |
 | All | Project brief, presentation, introduction and conclusion |
 
@@ -239,6 +269,7 @@ This split is a proposal; confirm within the team.
 
 - Ookla Open Data: https://github.com/teamookla/ookla-open-data
 - OpenCelliD: https://opencellid.org
+- 3GPP TR 38.901, *Study on channel model for frequencies from 0.5 to 100 GHz* (path loss models)
 - ITU-R M.2410-0 (2017), minimum technical performance requirements for IMT-2020
 - Netflix speed recommendations: https://help.netflix.com/en/node/306
 - Ookla Speedtest Global Index figures for Vietnam and Hanoi, as reported by VietNamNet (July 2026) and Viet Nam News (August 2026)

@@ -1,6 +1,6 @@
 # Data Contract: `data/processed/hanoi_train.csv`
 
-The feature pipeline produces this tile-quarter table; the three standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`), the separate Group Task 2 workflow, and the notebooks consume it. Regional model training and recorded-data mode use the pooled tile table described below.
+The feature pipeline produces this tile-quarter table; the five standalone tile-quarter CV scripts (`train_knn`, `train_random_forest`, `train_xgboost_only`, `train_hybrid`, `train_physics_only`), the separate Group Task 2 workflow, and the notebooks consume it. Regional model training and recorded-data mode use the pooled tile table described below.
 Change this file and `src/speedmap/config.py` together, and tell the team.
 
 One row = one Ookla tile (about 610 m) in one quarter.
@@ -26,6 +26,7 @@ One row = one Ookla tile (about 610 m) in one quarter.
 | elevation_m, slope_deg | float | Copernicus DEM 30 m, averaged to ~100 m |
 | roads_km_1km, pois_1km | float | km of major roads (OpenStreetMap) and number of places such as shops, restaurants, offices within ~1 km (Overture Maps places 2026-10-21, 404,637 places; `src/speedmap/cli/fetch_places.py`) |
 | towers_500m, towers_1km | int | number of towers within the radius |
+| theory_mbps | float | 3GPP theoretical speed; empty when feature generation skips physics |
 | sample_weight | float | training weight, e.g. sqrt(tests) |
 | block_id | int | 2 km block, used as CV groups |
 | quality_level | str | Fair / Good from download_mbps (Fair <100, Good >=100) |
@@ -51,7 +52,7 @@ Less noisy than one tile in one quarter; recommended for training and for the ma
 | latency_ms | float | test-weighted mean latency |
 | tests, devices | int | totals over the pooled quarters |
 | reliability | str | `low` (< 3 tests), `medium` (3–9), `high` (>= 10) |
-| dist_nearest_tower_m, towers_500m, towers_1km | | same as above |
+| dist_nearest_tower_m, towers_500m, towers_1km, theory_mbps | | same as above |
 | sample_weight, block_id, quality_level | | same as above |
 
 # `data/reference/hanoi_context_grid.npz`
@@ -84,9 +85,11 @@ Rebuild: `python -m speedmap.cli.run_pipeline --step towers` then `--step featur
 
 The app's training entrypoint now consumes **hanoi_tiles.csv**, with one pooled row per tile over the latest four quarters, rather than the tile-quarter table. Rebuild towers/cells and both feature tables before training; older processed files lack the current infrastructure, activity and context columns. The historical full-Hanoi pooled table had **5,212 rows**. The 12-district rebuild on 18 November has **852 rows**, spanning 2025 Q4–2026 Q3.
 
-KNN uses coordinates only. Random Forest and XGBoost use the ordered `config.FEATURE_COLUMNS`. For Random Forest, optional context columns may contain NaN: its saved imputer fills them with medians learned only from each training fold, or zero for a wholly missing column. Missing required non-context features are errors. `quarter_index`, quality labels, test/device counts and measured upload/latency are not direct model inputs. Test counts weight KNN coordinate aggregation, Random Forest/XGBoost training (`sqrt(tests)`), and regional pooling (raw test counts).
+The feature CLI skips physics by default: `theory_mbps` is intentionally NaN and the remaining features and schema are unchanged. Use `--step features --include-physics` to calculate the theory feature for hybrid work. The Python table builders and PointFeaturizer accept `include_physics=False` for baseline callers; their default retains the physics-enabled behavior used by existing notebooks. The validator accepts the same flag, without relaxing validation of required non-physics columns.
 
-The shared PointFeaturizer uses the same processed tower/cell tables, pooled device activity and reference context grid for training and inference. Static features and unlabeled activity counts are available across held-out blocks; target speeds never enter those features.
+KNN uses coordinates only. Random Forest requires the ordered `config.FEATURE_COLUMNS` except `theory_mbps`. Optional context columns may contain NaN: its saved imputer fills them with medians learned only from each training fold, or zero for a wholly missing column. Missing required non-context features are errors. `quarter_index`, quality labels, test/device counts and measured upload/latency are not direct model inputs. Test counts weight KNN coordinate aggregation, Random Forest training (`sqrt(tests)`), and regional pooling (raw test counts).
+
+The shared PointFeaturizer uses the same processed tower/cell tables, pooled device activity and reference context grid for training and inference. Baselines exclude the physics column; hybrid and physics-only models require it. Static features and unlabeled activity counts are available across held-out blocks; target speeds never enter those features.
 
 The regional bundle is saved under `artifacts/models/regional/<run>/` with the selected model, ordered input columns, training settings/period, evaluation metrics and SHA-256 input fingerprints. The [training guide](training.md) describes the matching out-of-fold report files and standalone tile-quarter CV reports. Keep processed inputs and artifacts from the same run together, and read quadkeys as strings. Raw downloads (`data/raw/*`) remain excluded from Git, while the canonical runtime/training CSVs (`hanoi_towers.csv`, `hanoi_cells.csv`, `hanoi_tiles.csv`, `hanoi_train.csv`), saved models (`artifacts/models/`), and CV, in-sample and regional reports (`artifacts/reports/cv_*.csv`, `artifacts/reports/final_fit_*.json`, `artifacts/reports/regional/`) are tracked in Git.
 

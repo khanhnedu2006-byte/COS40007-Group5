@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("recorded estimates display data provenance without invented confidence", async ({ page }) => {
+test("recorded estimates display data provenance without invented physics or confidence", async ({ page }) => {
   await page.route(/https:\/\/(.*\.)?(tile\.openstreetmap\.org|tiles\.stadiamaps\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//, (route) => route.abort());
   await page.route("**/api/health", (route) => route.fulfill({ json: {
     ready: true, status: "ok", mode: "data", model_loaded: false,
@@ -10,7 +10,7 @@ test("recorded estimates display data provenance without invented confidence", a
   await page.route("**/api/predict?*", (route) => route.fulfill({ json: {
     area_download_mbps: 75, area_quality_level: "Fair", area_radius_m: 500, area_points: 5, area_ookla_tiles: 5, area_grid_points: 0,
     latitude: 21.0285, longitude: 105.8542, download_mbps: 75, download_low: 50, download_high: 150,
-    upload_mbps: 12, latency_ms: 18, quality_level: "Fair",
+    upload_mbps: 12, latency_ms: 18, quality_level: "Fair", theory_mbps: null, local_effect_mbps: null,
     source: "data", model_version: "ookla-spatial-v1-test", interval_kind: "neighbour_spread", confidence_level: null,
     nearest_towers: [{ tower_id: "NEW-A", latitude: 21.03, longitude: 105.85, distance_m: 400, source: "opencellid" }],
     data_support: { tiles_used: 5, tests: 100, nearest_tile_distance_m: 120, latest_quarter: "2026-3" },
