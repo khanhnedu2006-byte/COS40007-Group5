@@ -1,3 +1,3 @@
-# Baseline runtime plus dependencies retained for the separate hybrid work.
+# Baseline runtime plus XGBoost for full regional model training and serving.
 -r requirements-app.txt
 xgboost>=2,<4

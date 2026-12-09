@@ -29,7 +29,7 @@ from speedmap.mlops.common import (
     write_json,
 )
 from speedmap.models.baselines import KNNBaseline
-from speedmap.models.hybrid import XGBoostOnly
+from speedmap.models.xgboost_model import XGBoostOnly
 
 MODELS = {"xgboost_only": XGBoostOnly}
 

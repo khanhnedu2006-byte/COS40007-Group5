@@ -50,7 +50,7 @@ stages:
       - artifacts/mlops/data/train.csv
       - monitoring/reports/data_quality.json
       - src/speedmap/mlops/train.py
-      - src/speedmap/models/hybrid.py
+      - src/speedmap/models/xgboost_model.py
       - src/speedmap/models/baselines.py
     params:
       - model

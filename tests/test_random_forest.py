@@ -1,4 +1,4 @@
-"""Focused tests for the non-physics Random Forest baseline."""
+"""Focused tests for the Random Forest baseline."""
 
 import numpy as np
 import pandas as pd
@@ -18,7 +18,6 @@ def _training_rows() -> pd.DataFrame:
             "dist_nearest_tower_m": [100.0, 200.0, 300.0, 400.0],
             "towers_500m": [3, 2, 1, 0],
             "towers_1km": [6, 5, 4, 3],
-            "theory_mbps": [np.nan, np.nan, np.nan, np.nan],
             "quarter_index": [8099, 8099, 8100, 8100],
         }
     )
@@ -28,8 +27,8 @@ def _training_rows() -> pd.DataFrame:
     return rows
 
 
-def test_random_forest_excludes_theory_and_predicts() -> None:
-    """An empty physics column cannot block the ordinary-ML baseline."""
+def test_random_forest_matches_feature_contract_and_predicts() -> None:
+    """Random Forest predicts using the shared feature contract."""
     rows = _training_rows()
     model = RandomForestBaseline(n_estimators=5, min_samples_leaf=1).fit(
         rows,
@@ -38,10 +37,7 @@ def test_random_forest_excludes_theory_and_predicts() -> None:
     )
     predictions = model.predict(rows)
     assert predictions.shape == (4,)
-    assert "theory_mbps" not in model.columns
-    assert model.columns == [
-        column for column in config.FEATURE_COLUMNS if column != "theory_mbps"
-    ]
+    assert model.columns == list(config.FEATURE_COLUMNS)
 
 
 def test_legacy_import_uses_canonical_implementation() -> None:
@@ -50,7 +46,7 @@ def test_legacy_import_uses_canonical_implementation() -> None:
 
 
 def test_random_forest_rejects_missing_used_feature() -> None:
-    """Missing non-physics inputs fail with a clear error before sklearn."""
+    """Missing required inputs fail with a clear error before sklearn."""
     rows = _training_rows()
     rows.loc[0, "towers_1km"] = np.nan
     with pytest.raises(ValueError, match="finite and non-missing"):

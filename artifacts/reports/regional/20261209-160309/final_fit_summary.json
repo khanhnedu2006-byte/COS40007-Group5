@@ -1,0 +1,50 @@
+[
+  {
+    "model": "knn",
+    "evaluation": "in_sample",
+    "tile_mae": 1.8515699558879322e-15,
+    "tile_rmse": 6.4445023853803075e-15,
+    "tile_r2": 1.0,
+    "tile_median_ae": 0.0,
+    "tile_bias": 1.3936548055070457e-16,
+    "area_radius_m": 500,
+    "area_n_areas": 549,
+    "area_share_of_clicks_evaluated": 0.6443661971830986,
+    "area_mae_mbps": 2.847347939293662e-15,
+    "area_rmse_mbps": 2.4001031453984635e-14,
+    "area_r2_mbps": 1.0,
+    "area_bias_mbps": 5.694695878587324e-16
+  },
+  {
+    "model": "random_forest",
+    "evaluation": "in_sample",
+    "tile_mae": 21.43848634944076,
+    "tile_rmse": 32.252870971782116,
+    "tile_r2": 0.6250831379271686,
+    "tile_median_ae": 15.181644822806035,
+    "tile_bias": 0.6550130709774248,
+    "area_radius_m": 500,
+    "area_n_areas": 549,
+    "area_share_of_clicks_evaluated": 0.6443661971830986,
+    "area_mae_mbps": 15.780073436347937,
+    "area_rmse_mbps": 21.888515235565603,
+    "area_r2_mbps": 0.7281525339845865,
+    "area_bias_mbps": -0.05120903725855177
+  },
+  {
+    "model": "xgboost_only",
+    "evaluation": "in_sample",
+    "tile_mae": 24.770619826453412,
+    "tile_rmse": 33.61518593824777,
+    "tile_r2": 0.5927423501137836,
+    "tile_median_ae": 19.627301940917974,
+    "tile_bias": 0.295476194312831,
+    "area_radius_m": 500,
+    "area_n_areas": 549,
+    "area_share_of_clicks_evaluated": 0.6443661971830986,
+    "area_mae_mbps": 20.572210140263014,
+    "area_rmse_mbps": 26.526426143057876,
+    "area_r2_mbps": 0.6007451803461685,
+    "area_bias_mbps": -0.5056625310623375
+  }
+]

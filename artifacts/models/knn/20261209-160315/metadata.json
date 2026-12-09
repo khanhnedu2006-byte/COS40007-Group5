@@ -1,0 +1,34 @@
+{
+  "name": "knn",
+  "run_id": "20261209-160315",
+  "created_at": "2026-12-09T16:03:15",
+  "feature_columns": [
+    "latitude",
+    "longitude"
+  ],
+  "metrics": {
+    "mae": 51.91320466598815,
+    "rmse": 69.57073801314941,
+    "r2": 0.06482176194218917,
+    "median_ae": 42.13022520079396,
+    "bias": -5.799192204957548,
+    "fit_mae": 42.71839269706462,
+    "fit_rmse": 59.24119142696754,
+    "fit_r2": 0.32941963181625344,
+    "fit_median_ae": 31.888380742098335,
+    "fit_bias": -1.4979978282709503
+  },
+  "params": {
+    "n_neighbors": 25,
+    "weights": "distance",
+    "metric": "haversine"
+  },
+  "notes": "Spatial 5-fold CV; test rows require >= 3 tests; repeated coordinates are averaged by test count; training file SHA-256: 3880af2b4f6793eb1467eebdf0f54beade5db7eb2424c77b7826003090fb6991",
+  "provenance": {},
+  "data_fingerprints": {
+    "towers": "1e57e97259febe7a1b9e79bfe587591799035ed2343abb783cc9cd96b369324c",
+    "training": "3880af2b4f6793eb1467eebdf0f54beade5db7eb2424c77b7826003090fb6991",
+    "tiles": "5e82ff679ab2758f26edb2c7529aa6a0384ad1cb6bacbd762e5c4260720fad45",
+    "boundary": "9df1a4cafad4a1418c22f2361ab779c639327c63bdc54d3f31ec2d3d2f38c408"
+  }
+}

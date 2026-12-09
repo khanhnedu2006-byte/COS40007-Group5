@@ -6,8 +6,6 @@ Outputs (columns in docs/data_contract.md):
 Both use the same PointFeaturizer, which the backend also uses for clicked points.
 """
 
-import warnings
-
 import numpy as np
 import pandas as pd
 
@@ -109,12 +107,10 @@ def build_tile_table(
     ookla_clean: pd.DataFrame,
     towers: pd.DataFrame,
     cells: pd.DataFrame,
-    *,
-    include_physics: bool = True,
 ) -> pd.DataFrame:
     """hanoi_tiles.csv: pooled tiles + all features. The pooled tiles are also the activity source."""
     tiles = pool_tiles(ookla_clean)
-    featurizer = PointFeaturizer(towers, cells, tiles, include_physics=include_physics)
+    featurizer = PointFeaturizer(towers, cells, tiles)
     df = tiles.merge(_features_for_tiles(tiles, featurizer), on="quadkey", how="left")
     df = _add_labels(df)
     cols = (
@@ -122,7 +118,7 @@ def build_tile_table(
         + [c for c in config.FEATURE_COLUMNS if c not in ("latitude", "longitude")]
         + LABELS
     )
-    validate_training_table(df, include_physics=include_physics)
+    validate_training_table(df)
     return df[cols].reset_index(drop=True)
 
 
@@ -131,11 +127,9 @@ def build_training_table(
     towers: pd.DataFrame,
     cells: pd.DataFrame,
     tiles: pd.DataFrame,
-    *,
-    include_physics: bool = True,
 ) -> pd.DataFrame:
     """hanoi_train.csv: one row per tile and quarter, same features (activity from the pooled tiles)."""
-    featurizer = PointFeaturizer(towers, cells, tiles, include_physics=include_physics)
+    featurizer = PointFeaturizer(towers, cells, tiles)
     points = ookla_clean.drop_duplicates("quadkey")[
         ["quadkey", "latitude", "longitude"]
     ].copy()
@@ -149,11 +143,11 @@ def build_training_table(
         + [c for c in config.FEATURE_COLUMNS if c not in ("latitude", "longitude")]
         + LABELS
     )
-    validate_training_table(df, include_physics=include_physics)
+    validate_training_table(df)
     return df[cols].sort_values(["quarter_index", "quadkey"]).reset_index(drop=True)
 
 
-def validate_training_table(df: pd.DataFrame, *, include_physics: bool = True) -> None:
+def validate_training_table(df: pd.DataFrame) -> None:
     """Raise an error if required columns are missing or contain invalid values."""
     required = config.FEATURE_COLUMNS + [
         config.TARGET_COLUMN,
@@ -170,7 +164,3 @@ def validate_training_table(df: pd.DataFrame, *, include_physics: bool = True) -
         raise ValueError(f"Missing values in: {bad}")
     if (df[config.TARGET_COLUMN] <= 0).any():
         raise ValueError("download_mbps must be positive")
-    if include_physics and df["theory_mbps"].isna().any():
-        warnings.warn(
-            "theory_mbps is empty: rebuild the table after the physics module is finished"
-        )

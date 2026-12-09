@@ -3,7 +3,6 @@
 import hashlib
 import json
 
-import numpy as np
 import pandas as pd
 import sklearn
 
@@ -22,28 +21,21 @@ from speedmap.features.build import validate_training_table
 
 def train_baselines():
     """Save the selected baseline plus CV evidence."""
-    return _train(BASELINES, include_physics=False)
+    return _train(BASELINES, kind="regional_baseline")
 
 
 def train_regional():
     """Compare all regional candidates and save the selected model."""
-    return _train(REGIONAL_MODELS, include_physics=True)
+    return _train(REGIONAL_MODELS, kind="regional_model")
 
 
-def _train(factories, include_physics):
+def _train(factories, kind="regional_model"):
     tiles = pd.read_csv(config.TILES_FILE, dtype={"quadkey": str})
-    validate_training_table(tiles, include_physics=include_physics)
+    validate_training_table(tiles)
     require_study_area(tiles)
-    if include_physics and (
-        not np.isfinite(tiles["theory_mbps"].to_numpy(dtype=float)).all()
-        or (tiles["theory_mbps"] < 0).any()
-    ):
-        raise ValueError(
-            "Rebuild features with --step features --include-physics before regional model training"
-        )
     folds, oof, summary = (
         evaluate_baselines(tiles, model_factories=factories)
-        if include_physics
+        if kind == "regional_model"
         else evaluate_baselines(tiles)
     )
     winner = summary.iloc[0]["model"]
@@ -108,12 +100,11 @@ def _train(factories, include_physics):
         }
     )
     bundle = {
-        "kind": "regional_model" if include_physics else "regional_baseline",
+        "kind": kind,
         "model": final_model,
         "models": models,
         "model_name": winner,
         "area_radius_m": config.AREA_RADIUS_M,
-        "include_physics": winner in {"hybrid", "physics_only"},
     }
     run_dir = save_model(
         bundle,

@@ -33,7 +33,6 @@ def tile_rows(n=36):
     rows["sample_weight"] = np.sqrt(rows["tests"])
     rows["first_quarter"] = "2025-4"
     rows["last_quarter"] = "2026-3"
-    rows["theory_mbps"] = np.nan
     rows.index = np.arange(n)[::-1] + 100  # deliberately non-positional index
     return rows
 
@@ -131,7 +130,9 @@ def test_training_saves_selection_evidence_and_reloadable_model(tmp_path, monkey
     monkeypatch.setattr(
         training,
         "evaluate_baselines",
-        lambda data: evaluate_baselines(data, model_factories=factories),
+        lambda data, model_factories=None: evaluate_baselines(
+            data, model_factories=factories if model_factories is None else model_factories
+        ),
     )
     model_dir, report_dir = training.train_baselines()
     from speedmap.artifacts import load_model

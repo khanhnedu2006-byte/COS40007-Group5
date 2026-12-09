@@ -27,7 +27,7 @@ from speedmap.models.baselines import KNNBaseline
 
 def evaluate_knn(
     data: pd.DataFrame,
-    n_neighbors: int = 5,
+    n_neighbors: int = 25,
     n_folds: int = config.CV_FOLDS,
 ) -> pd.DataFrame:
     """Evaluate KNN while holding out complete spatial blocks.
