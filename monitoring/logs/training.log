@@ -40,3 +40,10 @@
 2026-12-07 10:03:21,995 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4987, 'test_rows_scored': 1087, 'mae': 54.909, 'rmse': 77.295}
 2026-12-07 10:03:22,521 INFO speedmap.mlops.training: CV {'mae': 50.602, 'rmse': 72.107} | KNN {'mae': 52.374, 'rmse': 70.142} | median {'mae': 56.438, 'rmse': 74.148}
 2026-12-07 10:03:23,223 INFO speedmap.mlops.training: Production model was already trained on this exact data; nothing to promote
+2026-12-09 10:08:12,550 INFO speedmap.mlops.training: fold 1: {'fold': 1, 'train_rows': 4984, 'test_rows_scored': 1090, 'mae': 51.937, 'rmse': 70.111}
+2026-12-09 10:08:12,822 INFO speedmap.mlops.training: fold 2: {'fold': 2, 'train_rows': 4986, 'test_rows_scored': 1068, 'mae': 49.981, 'rmse': 66.657}
+2026-12-09 10:08:13,100 INFO speedmap.mlops.training: fold 3: {'fold': 3, 'train_rows': 4985, 'test_rows_scored': 1110, 'mae': 51.22, 'rmse': 71.431}
+2026-12-09 10:08:13,378 INFO speedmap.mlops.training: fold 4: {'fold': 4, 'train_rows': 4986, 'test_rows_scored': 1087, 'mae': 48.274, 'rmse': 62.945}
+2026-12-09 10:08:13,657 INFO speedmap.mlops.training: fold 5: {'fold': 5, 'train_rows': 4987, 'test_rows_scored': 1087, 'mae': 53.406, 'rmse': 71.907}
+2026-12-09 10:08:13,828 INFO speedmap.mlops.training: CV {'mae': 50.968, 'rmse': 68.713} | KNN {'mae': 51.875, 'rmse': 69.651} | median {'mae': 56.438, 'rmse': 74.148}
+2026-12-09 10:08:14,774 INFO speedmap.mlops.training: Production model was already trained on this exact data; nothing to promote

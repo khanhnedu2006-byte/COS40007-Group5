@@ -1,14 +1,14 @@
 {
-  "created_at": "2026-12-07T10:03:22+00:00",
+  "created_at": "2026-12-09T10:08:14+00:00",
   "model": "xgboost_only",
   "cv": {
-    "mae": 50.602,
-    "rmse": 72.107
+    "mae": 50.968,
+    "rmse": 68.713
   },
   "baselines": {
     "knn": {
-      "mae": 52.374,
-      "rmse": 70.142
+      "mae": 51.875,
+      "rmse": 69.651
     },
     "median": {
       "mae": 56.438,
@@ -16,15 +16,17 @@
     }
   },
   "new_quarter": "2026-3",
-  "candidate_new_quarter_mae": 57.755,
-  "without_new_data_mae": 58.916,
-  "production_live_mae": 49.789,
-  "comparison": "held-out 2026-3 tiles (696 rows): with new data 57.75 vs without 58.92 Mbps MAE (limit 60.09)",
+  "candidate_new_quarter_mae": 53.721,
+  "without_new_data_mae": 54.228,
+  "production_live_mae": 154.531,
+  "comparison": "held-out 2026-3 tiles (696 rows): with new data 53.72 vs without 54.23 Mbps MAE (limit 55.31)",
   "gates": {
-    "retrain_needed": false,
+    "retrain_needed": true,
     "beats_baselines": true,
     "new_data_does_not_hurt": true
   },
-  "promote": false,
-  "reasons_for_retraining": []
+  "promote": true,
+  "reasons_for_retraining": [
+    "live MAE 154.5 is 3.05x the CV MAE"
+  ]
 }

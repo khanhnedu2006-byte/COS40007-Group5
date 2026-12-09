@@ -1,0 +1,1 @@
+{"time": "2026-12-09T10:08:11+00:00", "type": "performance", "message": "Production model error increased on 2026-3", "details": {"model_version": "20261129T144509Z", "trained_quarters": ["2024-4", "2025-1", "2025-2", "2025-3", "2025-4", "2026-1", "2026-2", "2026-3"], "rows_scored": 696, "live_mae": 154.531, "reference_cv_mae": 50.602, "mae_ratio": 3.0538, "in_sample": true}}

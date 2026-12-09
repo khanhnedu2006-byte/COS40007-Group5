@@ -6,10 +6,10 @@
 | Data quality | PASS |
 | Drifted features | 0% |
 | Target PSI | 0.109 |
-| Production MAE on new quarter | 49.8 Mbps (in-sample) |
-| Candidate CV MAE | 50.6 Mbps |
-| Promote | NO |
-| Retraining reasons | none |
-| Comparison | held-out 2026-3 tiles (696 rows): with new data 57.75 vs without 58.92 Mbps MAE (limit 60.09) |
+| Production MAE on new quarter | 154.5 Mbps (in-sample) |
+| Candidate CV MAE | 51.0 Mbps |
+| Promote | YES |
+| Retraining reasons | live MAE 154.5 is 3.05x the CV MAE |
+| Comparison | held-out 2026-3 tiles (696 rows): with new data 53.72 vs without 54.23 Mbps MAE (limit 55.31) |
 
-Gates: retrain_needed = fail, beats_baselines = pass, new_data_does_not_hurt = pass
+Gates: retrain_needed = pass, beats_baselines = pass, new_data_does_not_hurt = pass
