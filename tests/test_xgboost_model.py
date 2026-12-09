@@ -1,4 +1,4 @@
-"""Physics-guided models, spatial calibration and regional integration."""
+"""XGBoost model, spatial calibration, and regional integration."""
 
 import json
 
@@ -10,36 +10,27 @@ import pytest
 from speedmap import config
 from speedmap.evaluation.cv import evaluate_baselines, split_calibration
 from speedmap.evaluation.metrics import coverage
+from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
 from speedmap.models.conformal import ConformalInterval
-from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
+from speedmap.models.xgboost_model import XGBoostOnly
 from tests.test_regional_training import tile_rows
 
 
-def test_hybrid_and_xgboost_fit_predict_and_serialize(tmp_path):
+def test_xgboost_fit_predict_and_serialize(tmp_path):
     rows = tile_rows().reset_index(drop=True)
-    rows["theory_mbps"] = 150.0
     rows[config.CONTEXT_FEATURES] = np.nan
-    for cls in (HybridModel, XGBoostOnly):
-        model = cls(n_estimators=5, max_depth=2, n_jobs=1).fit(
-            rows, rows.download_mbps, rows.sample_weight
-        )
-        predictions = model.predict(rows)
-        assert predictions.shape == (len(rows),)
-        assert np.isfinite(predictions).all() and (predictions >= 0).all()
-        path = tmp_path / f"{cls.__name__}.joblib"
-        joblib.dump(model, path)
-        np.testing.assert_allclose(joblib.load(path).predict(rows), predictions)
-        assert ("theory_mbps" in model.columns) == (cls is HybridModel)
-    assert np.isfinite(
-        HybridModel(n_estimators=2, n_jobs=1)
-        .fit(rows, rows.download_mbps)
-        .correction(rows)
-    ).all()
-    with pytest.raises(ValueError, match="theory_mbps"):
-        HybridModel().fit(rows.assign(theory_mbps=np.nan), rows.download_mbps)
-    np.testing.assert_array_equal(
-        PhysicsOnly().fit(rows, rows.download_mbps).predict(rows), rows.theory_mbps
+    model = XGBoostOnly(n_estimators=5, max_depth=2, n_jobs=1).fit(
+        rows, rows.download_mbps, rows.sample_weight
     )
+    predictions = model.predict(rows)
+    assert predictions.shape == (len(rows),)
+    assert np.isfinite(predictions).all() and (predictions >= 0).all()
+    path = tmp_path / "XGBoostOnly.joblib"
+    joblib.dump(model, path)
+    np.testing.assert_allclose(joblib.load(path).predict(rows), predictions)
+    assert model.columns == list(config.FEATURE_COLUMNS)
+    with pytest.raises(ValueError, match="infinity"):
+        XGBoostOnly().fit(rows.assign(center_km=np.inf), rows.download_mbps)
 
 
 def test_conformal_finite_sample_rank_and_validation():
@@ -57,25 +48,21 @@ def test_conformal_finite_sample_rank_and_validation():
 
 def test_calibration_and_oof_are_block_separated():
     rows = tile_rows().reset_index(drop=True)
-    rows["theory_mbps"] = 100.0
     fit, cal = split_calibration(
         np.arange(len(rows)), rows.block_id.to_numpy(), share=0.34
     )
     assert set(rows.iloc[fit].block_id).isdisjoint(rows.iloc[cal].block_id)
-    folds, oof, summary = evaluate_baselines(
+    _, oof, summary = evaluate_baselines(
         rows,
         n_folds=3,
         model_factories={
-            "hybrid": lambda: HybridModel(n_estimators=2, max_depth=2, n_jobs=1),
-            "physics_only": PhysicsOnly,
+            "knn": lambda: KNNBaseline(2),
+            "random_forest": lambda: RandomForestBaseline(n_estimators=2),
             "xgboost_only": lambda: XGBoostOnly(n_estimators=2, max_depth=2, n_jobs=1),
         },
     )
     assert oof.filter(like="_prediction_mbps").notna().all().all()
-    assert set(summary.model) == {"hybrid", "physics_only", "xgboost_only"}
-    hybrid = folds[folds.model == "hybrid"]
-    assert hybrid.coverage.between(0, 1).all()
-    assert (hybrid.interval_width >= 0).all()
+    assert set(summary.model) == {"knn", "random_forest", "xgboost_only"}
 
 
 def test_regional_training_saves_a_reloadable_winner(tmp_path, monkeypatch):
@@ -83,7 +70,6 @@ def test_regional_training_saves_a_reloadable_winner(tmp_path, monkeypatch):
     from speedmap.artifacts import load_model
 
     rows = tile_rows().reset_index(drop=True)
-    rows["theory_mbps"] = 100.0
     for name, path in {
         "ROOT": tmp_path,
         "ARTIFACTS_MODELS": tmp_path / "models",
@@ -103,8 +89,8 @@ def test_regional_training_saves_a_reloadable_winner(tmp_path, monkeypatch):
         monkeypatch.setattr(config, name, tmp_path / name)
     rows.to_csv(config.TILES_FILE, index=False)
     factories = {
-        "hybrid": lambda: HybridModel(n_estimators=2, n_jobs=1),
-        "physics_only": PhysicsOnly,
+        "knn": lambda: KNNBaseline(2),
+        "random_forest": lambda: RandomForestBaseline(n_estimators=2),
         "xgboost_only": lambda: XGBoostOnly(n_estimators=2, n_jobs=1),
     }
     monkeypatch.setattr(training, "REGIONAL_MODELS", factories)
@@ -120,13 +106,10 @@ def test_regional_training_saves_a_reloadable_winner(tmp_path, monkeypatch):
     assert np.isfinite(bundle["model"].predict(rows)).all()
 
 
-def test_standalone_cv_evaluators_return_expected_schema():
-    from speedmap.cli.train_hybrid import evaluate_hybrid
-    from speedmap.cli.train_physics_only import evaluate_physics_only
+def test_standalone_cv_evaluator_returns_expected_schema():
     from speedmap.cli.train_xgboost_only import evaluate_xgboost_only
 
     rows = tile_rows().reset_index(drop=True)
-    rows["theory_mbps"] = 100.0
     expected_columns = [
         "fold",
         "model",
@@ -138,15 +121,11 @@ def test_standalone_cv_evaluators_return_expected_schema():
         "median_ae",
         "bias",
     ]
-    fast_params = {"n_estimators": 2, "max_depth": 2, "n_jobs": 1}
-    checks = [
-        ("xgboost_only", evaluate_xgboost_only(rows, n_folds=3, **fast_params)),
-        ("hybrid", evaluate_hybrid(rows, n_folds=3, **fast_params)),
-        ("physics_only", evaluate_physics_only(rows, n_folds=3)),
-    ]
-    for name, frame in checks:
-        assert list(frame.columns) == expected_columns
-        assert len(frame) == 3
-        assert (frame["model"] == name).all()
-        assert np.isfinite(frame[["mae", "rmse"]]).all().all()
-        assert (frame[["mae", "rmse"]] >= 0).all().all()
+    frame = evaluate_xgboost_only(
+        rows, n_folds=3, n_estimators=2, max_depth=2, n_jobs=1
+    )
+    assert list(frame.columns) == expected_columns
+    assert len(frame) == 3
+    assert (frame["model"] == "xgboost_only").all()
+    assert np.isfinite(frame[["mae", "rmse"]]).all().all()
+    assert (frame[["mae", "rmse"]] >= 0).all().all()

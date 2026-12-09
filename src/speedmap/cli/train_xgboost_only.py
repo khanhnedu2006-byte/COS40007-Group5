@@ -1,4 +1,4 @@
-"""Evaluate and save the non-physics XGBoost-only model.
+"""Evaluate and save the XGBoost model.
 
 Run from the repository root with the project virtual environment::
 
@@ -22,7 +22,7 @@ from speedmap.evaluation.metrics import (
     final_fit_row,
     write_json_report,
 )
-from speedmap.models.hybrid import XGBoostOnly
+from speedmap.models.xgboost_model import XGBoostOnly
 
 
 def evaluate_xgboost_only(
@@ -95,7 +95,7 @@ def main() -> None:
         notes=(
             f"Spatial {config.CV_FOLDS}-fold CV; test rows require >= "
             f"{config.MIN_TESTS_FOR_EVAL} tests; fitted with {config.WEIGHT_COLUMN}; "
-            f"theory_mbps excluded; training file SHA-256: {input_digest}"
+            f"training file SHA-256: {input_digest}"
         ),
     )
 

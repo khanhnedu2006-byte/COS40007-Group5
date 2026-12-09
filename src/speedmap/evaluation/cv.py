@@ -11,16 +11,13 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 
 from speedmap import config
 from speedmap.evaluation.area import area_level_scores
-from speedmap.evaluation.metrics import METRIC_NAMES, all_metrics, coverage
+from speedmap.evaluation.metrics import METRIC_NAMES, all_metrics
 from speedmap.models.baselines import KNNBaseline, RandomForestBaseline
-from speedmap.models.conformal import ConformalInterval
-from speedmap.models.hybrid import HybridModel, PhysicsOnly, XGBoostOnly
+from speedmap.models.xgboost_model import XGBoostOnly
 
 BASELINES = {"knn": KNNBaseline, "random_forest": RandomForestBaseline}
 REGIONAL_MODELS = {
     **BASELINES,
-    "hybrid": HybridModel,
-    "physics_only": PhysicsOnly,
     "xgboost_only": XGBoostOnly,
 }
 
@@ -85,25 +82,6 @@ def evaluate_baselines(
                 if score.any()
                 else {}
             )
-            interval_metrics = {}
-            if name == "hybrid":
-                fit_idx, cal_idx = split_calibration(
-                    train_idx, df[config.GROUP_COLUMN].to_numpy(), seed=fold
-                )
-                fit_rows, cal_rows = df.iloc[fit_idx], df.iloc[cal_idx]
-                calibrated_model = factory().fit(
-                    fit_rows,
-                    fit_rows[config.TARGET_COLUMN].to_numpy(),
-                    fit_rows[config.WEIGHT_COLUMN].to_numpy(),
-                )
-                interval = ConformalInterval().calibrate(
-                    cal_rows[config.TARGET_COLUMN], calibrated_model.predict(cal_rows)
-                )
-                low, high = interval.interval(calibrated_model.predict(test))
-                interval_metrics = {
-                    "coverage": coverage(test[config.TARGET_COLUMN], low, high),
-                    "interval_width": float(np.mean(high - low)),
-                }
             results.append(
                 {
                     "fold": fold,
@@ -112,7 +90,6 @@ def evaluate_baselines(
                     "test_rows": len(test),
                     "test_rows_scored": int(score.sum()),
                     **metrics,
-                    **interval_metrics,
                 }
             )
     if (oof["fold"] == 0).any():

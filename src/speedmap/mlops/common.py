@@ -82,5 +82,5 @@ def get_logger(name: str) -> logging.Logger:
 
 
 def model_columns(columns) -> list[str]:
-    """Features used by the pipeline model: all shared features except the unfinished physics column."""
-    return [c for c in config.FEATURE_COLUMNS if c != "theory_mbps" and c in columns]
+    """Features used by the pipeline model."""
+    return [c for c in config.FEATURE_COLUMNS if c in columns]

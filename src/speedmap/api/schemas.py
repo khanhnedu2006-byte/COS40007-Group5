@@ -54,8 +54,6 @@ class PredictionResponse(BaseModel):
     model_name: Literal[
         "knn",
         "random_forest",
-        "hybrid",
-        "physics_only",
         "xgboost_only",
         "simulated",
         "recorded",
@@ -69,8 +67,6 @@ class PredictionResponse(BaseModel):
     upload_mbps: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     latency_ms: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     quality_level: Literal["Fair", "Good"] | None = None
-    theory_mbps: float | None = Field(default=None, ge=0, allow_inf_nan=False)
-    local_effect_mbps: float | None = Field(default=None, allow_inf_nan=False)
     interval_kind: Literal["illustrative", "conformal", "neighbour_spread"] | None = (
         None
     )

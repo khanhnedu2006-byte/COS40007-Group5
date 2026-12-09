@@ -31,10 +31,8 @@ class Predictor:
         self.columns = self.metadata["feature_columns"]
         contracts = {
             "knn": ["latitude", "longitude"],
-            "random_forest": [c for c in config.FEATURE_COLUMNS if c != "theory_mbps"],
-            "xgboost_only": [c for c in config.FEATURE_COLUMNS if c != "theory_mbps"],
-            "hybrid": list(config.FEATURE_COLUMNS),
-            "physics_only": ["theory_mbps"],
+            "random_forest": list(config.FEATURE_COLUMNS),
+            "xgboost_only": list(config.FEATURE_COLUMNS),
         }
         if (
             self.model_name not in contracts
@@ -79,12 +77,7 @@ class Predictor:
         self.data_fingerprints = fingerprints
         self.towers = load_tower_table()
         tiles = load_tiles()
-        self.featurizer = PointFeaturizer(
-            self.towers,
-            load_cells(),
-            tiles,
-            include_physics=bool(self.models.keys() & {"hybrid", "physics_only"}),
-        )
+        self.featurizer = PointFeaturizer(self.towers, load_cells(), tiles)
         self.area_sampler = AreaSampler(tiles)
         self.index = self.featurizer.tower_index
         self.version = str(self.metadata["run_id"])

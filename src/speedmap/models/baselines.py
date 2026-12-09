@@ -1,7 +1,7 @@
 """Baseline models.   Owner: Person 2
 
 Baseline 1, KNN: location only (input in degrees, haversine distance).
-Baseline 2, Random Forest: same features as the main model EXCEPT theory_mbps (no physics).
+Baseline 2, Random Forest: all shared features from config.FEATURE_COLUMNS.
 """
 
 import numpy as np
@@ -19,17 +19,20 @@ class KNNBaseline(BaseSpeedModel):
 
     name = "knn"
 
-    def __init__(self, n_neighbors: int = 10):
-        """Create an equal-weight geographic KNN regressor.
+    def __init__(self, n_neighbors: int = 25, weights: str = "distance"):
+        """Create a distance-weighted geographic KNN regressor.
 
         @param n_neighbors: Positive number of distinct locations to average.
         @type n_neighbors: int
+        @param weights: Neighbour weighting scheme passed to ``KNeighborsRegressor``.
+        @type weights: str
         """
         self.n_neighbors = n_neighbors
+        self.weights = weights
         self.columns = ["latitude", "longitude"]
         self.model = KNeighborsRegressor(
             n_neighbors=n_neighbors,
-            weights="uniform",
+            weights=weights,
             algorithm="ball_tree",
             metric="haversine",
         )
@@ -104,18 +107,13 @@ class KNNBaseline(BaseSpeedModel):
         """Return settings recorded with the saved model artifact."""
         return {
             "n_neighbors": self.n_neighbors,
-            "weights": "uniform",
+            "weights": self.weights,
             "metric": "haversine",
         }
 
 
 class RandomForestBaseline(BaseSpeedModel):
-    """Predict download speed from non-physics spatial and tower features.
-
-    This baseline deliberately excludes ``theory_mbps``. Its purpose is to
-    show what a standard machine-learning model achieves before the 3GPP
-    physics estimate is added by the hybrid model.
-    """
+    """Predict download speed from shared spatial, tower, activity, and context features."""
 
     name = "random_forest"
 
@@ -130,7 +128,7 @@ class RandomForestBaseline(BaseSpeedModel):
         """
         self.n_estimators = n_estimators
         self.min_samples_leaf = min_samples_leaf
-        self.columns = [c for c in config.FEATURE_COLUMNS if c != "theory_mbps"]
+        self.columns = list(config.FEATURE_COLUMNS)
         # Fitted separately in each CV fold; retain all-empty context columns as zeros.
         self.imputer = SimpleImputer(strategy="median", keep_empty_features=True)
         self.model = RandomForestRegressor(
@@ -146,7 +144,7 @@ class RandomForestBaseline(BaseSpeedModel):
         y: np.ndarray,
         sample_weight: np.ndarray | None = None,
     ) -> "RandomForestBaseline":
-        """Fit the forest using the configured non-physics feature columns.
+        """Fit the forest using the configured feature columns.
 
         @param X: Training table containing every column in ``self.columns``.
         @type X: pandas.DataFrame
@@ -192,7 +190,7 @@ class RandomForestBaseline(BaseSpeedModel):
         return features
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:
-        """Predict download speed from non-physics feature columns.
+        """Predict download speed from the configured feature columns.
 
         @param X: Rows containing the same named columns used during fitting.
         @type X: pandas.DataFrame

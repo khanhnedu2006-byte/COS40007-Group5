@@ -41,7 +41,6 @@ def test_inside_points_return_consistent_complete_predictions(client, lat, lon):
             "upload_mbps",
             "latency_ms",
             "download_low",
-            "theory_mbps",
         )
     )
     distances = [tower["distance_m"] for tower in result["nearest_towers"]]
@@ -128,7 +127,7 @@ def test_model_choices_are_per_request_and_validate_names(monkeypatch):
             return self.demo.tower_list()
 
         def available_models(self):
-            return {"default": "knn", "models": ["knn", "hybrid"]}
+            return {"default": "knn", "models": ["knn", "xgboost_only"]}
 
         def predict(self, lat, lon, model_name=None):
             return {
@@ -143,9 +142,9 @@ def test_model_choices_are_per_request_and_validate_names(monkeypatch):
     endpoints = {
         route.path: route.endpoint for route in app.routes if hasattr(route, "endpoint")
     }
-    assert endpoints["/api/models"]() == {"default": "knn", "models": ["knn", "hybrid"]}
+    assert endpoints["/api/models"]() == {"default": "knn", "models": ["knn", "xgboost_only"]}
     predict = endpoints["/api/predict"]
-    assert predict(21.02, 105.85, "hybrid").model_name == "hybrid"
+    assert predict(21.02, 105.85, "xgboost_only").model_name == "xgboost_only"
     assert predict(21.02, 105.85, None).model_name == "knn"
     with pytest.raises(HTTPException) as error:
         predict(21.02, 105.85, "missing")

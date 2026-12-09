@@ -157,7 +157,7 @@ FastAPI backend
         +-- Model mode: shared features -> saved regional model bundle
 ```
 
-Model mode serves the selected model from a regional bundle, pooling point predictions into a test-weighted regional log mean. Baseline bundles contain KNN and Random Forest; the full comparison can also include hybrid, physics-only, and XGBoost-only candidates. Regional results have no calibrated uncertainty interval.
+Model mode serves the selected model from a regional bundle, pooling point predictions into a test-weighted regional log mean. Baseline bundles contain KNN and Random Forest; the full regional bundle includes KNN, Random Forest, and XGBoost. Regional results have no calibrated uncertainty interval.
 
 ## Connect the trained model
 
@@ -169,13 +169,13 @@ python -m speedmap.cli.run_pipeline --step features
 python -m speedmap.cli.train_baselines
 ```
 
-This creates the processed cell/tower tables, pools the latest four quarters into one observation per tile, compares both baselines on five spatial folds, and saves the regional winner. Physics is not required. Raw inputs and generated models/data are excluded from Git; retain them when handing off a trained run. Use the same scikit-learn version recorded in the model metadata when loading a saved model.
+This creates the processed cell/tower tables, pools the latest four quarters into one observation per tile, compares both baselines on five spatial folds, and saves the regional winner. Raw inputs and generated models/data are excluded from Git; retain them when handing off a trained run. Use the same scikit-learn version recorded in the model metadata when loading a saved model.
 
-The feature step skips physics by default and leaves the unused `theory_mbps` column empty. For the five-model comparison, install `requirements-model.txt`, rebuild with `python -m speedmap.cli.run_pipeline --step features --include-physics`, then run `python -m speedmap.cli.run_pipeline --step hybrid`.
+For the three-model comparison (`knn`, `random_forest`, `xgboost_only`), install `requirements-model.txt` and run `python -m speedmap.cli.run_pipeline --step regional`.
 
 The model is saved under `artifacts/models/regional/<run>/`. Evidence is saved under `artifacts/reports/regional/<run>/`: `summary.csv`, `final_fit_summary.json`, `fold_metrics.csv`, `out_of_fold.csv` and `manifest.json`. Each parent directory has a `LATEST` pointer. Read the [training and evaluation guide](docs/training.md) for metric definitions and limitations. The older individual baseline scripts evaluate tile-quarter data and do not create the app's regional bundle.
 
-The current **500 m** five-model run (`20261202-162512`) selected **Random Forest** on the 12-district study area: regional MAE **28.88 Mbps**, RMSE **37.39 Mbps** and R² **0.21**, across **549 of 852** tile-centred regions meeting the 30-test threshold. These are spatial out-of-fold model-selection results, not an independent holdout estimate; the all-data (in-sample) fit is reported separately in `final_fit_summary.json`. See the [training guide](docs/training.md).
+The current **500 m** three-model run (`20261209-160309`) selected **Random Forest** on the 12-district study area: regional MAE **28.88 Mbps**, RMSE **37.39 Mbps** and R² **0.21**, across **549 of 852** tile-centred regions meeting the 30-test threshold. These are spatial out-of-fold model-selection results, not an independent holdout estimate; the all-data (in-sample) fit is reported separately in `final_fit_summary.json`. See the [training guide](docs/training.md).
 
 Double-click **`start.bat`**, or start the backend manually on macOS/Linux:
 
@@ -220,7 +220,7 @@ npm run test:e2e
 
 Browser tests can reuse running local servers in demo mode. If you have stopped them, activate the backend virtual environment in the test terminal first so Playwright can start Python itself: `..\.venv\Scripts\Activate.ps1` on Windows or `source ../.venv/bin/activate` on macOS/Linux.
 
-Application checks work without a trained model. The full suite also covers physics and hybrid model components; see the workflow for the exact application CI selection.
+Application checks work without a trained model. The full suite also covers the XGBoost model and MLOps checks; see the workflow for the exact application CI selection.
 
 ## Repository guide
 
@@ -232,8 +232,7 @@ src/speedmap/             Python application and shared package
   cli/                    Data, training and application commands
   data/                   Dataset loading, tower processing and Hanoi boundary
   features/               Shared spatial and tower features
-  physics/                3GPP propagation and link budget
-  models/                 Baselines, hybrid model and conformal ranges
+  models/                 Baselines, XGBoost model and conformal ranges
   evaluation/             Spatial cross-validation, metrics and figures
   inference/              Saved-model adapter used by the backend
 src/ml/                   Historical Irish-data builder and model compatibility
@@ -255,7 +254,7 @@ Install the package in editable mode with the same interpreter used to run comma
 
 - `python -m uvicorn speedmap.api.main:app` for the API and `python -m speedmap.cli.launch actual` for both services.
 - `python -m speedmap.cli.fetch_ookla_hanoi`, `fetch_osm_towers`, `fetch_context_data`, and `fetch_places` for downloads; use the full `speedmap.cli.<name>` module for each.
-- `python -m speedmap.cli.run_pipeline --step <step>` for `towers`, `context`, `features`, `baselines`, `hybrid`, or `all`; `python -m speedmap.cli.train_baselines` runs the baseline comparison.
+- `python -m speedmap.cli.run_pipeline --step <step>` for `towers`, `context`, `features`, `baselines`, `regional`, or `all`; `python -m speedmap.cli.train_baselines` runs the baseline comparison.
 - `python -m speedmap.cli.sync_ci_data` for the CI snapshot and `python -m speedmap.cli.group_task_model` for the separate TensorFlow exercise.
 
 Installed console commands, including `speedmap-launch`, `speedmap-pipeline`, and `speedmap-train-baselines`, provide the same entry points; see `[project.scripts]` in `pyproject.toml` for the complete list. Old `backend.main`, root `model.py`, and Python scripts under `scripts/` are no longer entry points.
@@ -267,7 +266,7 @@ By default, data, reference files, models, and reports resolve relative to the r
 | Area | Responsibilities |
 | --- | --- |
 | Data and testing | Data ingestion and cleaning, tower features, dataset contract and end-to-end testing. |
-| Models and MLOps | Physics, baselines, hybrid model, uncertainty ranges, evaluation, model registry and retraining. |
+| Models and MLOps | Baselines, XGBoost model, evaluation, model registry and retraining. |
 | Application and DevOps | Frontend, backend, prediction integration, API contract, CI, Docker and deployment preparation. |
 
 ### Continuous integration

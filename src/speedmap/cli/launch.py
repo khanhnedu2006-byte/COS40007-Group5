@@ -282,7 +282,7 @@ def verify_mode(status, mode):
         )
     if not status.get("ready"):
         raise RuntimeError(
-            "The backend could not load its predictor. Check its log for missing data, physics code or model dependencies."
+            "The backend could not load its predictor. Check its log for missing data or model dependencies."
         )
 
 

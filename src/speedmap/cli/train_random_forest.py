@@ -1,4 +1,4 @@
-"""Evaluate and save the non-physics Random Forest baseline.
+"""Evaluate and save the Random Forest baseline.
 
 Run from the repository root with the project virtual environment::
 
@@ -112,7 +112,7 @@ def main() -> None:
         notes=(
             f"Spatial {config.CV_FOLDS}-fold CV; test rows require >= "
             f"{config.MIN_TESTS_FOR_EVAL} tests; fitted with {config.WEIGHT_COLUMN}; "
-            f"theory_mbps excluded; training file SHA-256: {input_digest}"
+            f"training file SHA-256: {input_digest}"
         ),
     )
 
